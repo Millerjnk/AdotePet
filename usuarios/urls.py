@@ -5,4 +5,5 @@ from . import views
 urlpatterns = [
         path('', views.telaLogin, name='login'),
         path('logout/', LogoutView.as_view(next_page='lista_pets'), name='logout'),
+        path('perfil/', views.perfil, name='perfil'),
 ]

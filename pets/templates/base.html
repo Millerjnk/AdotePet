@@ -69,7 +69,12 @@
               </li>
             {% endif %}
 
-            <li class="nav-item"><a class="nav-link text-white fw-semibold" href="#">Perfil</a></li>
+            <li class="nav-item">
+                <a class="nav-link text-white fw-semibold"
+                  href="{% url 'perfil' %}">
+                    Meu Perfil
+                </a>
+            </li>
 
             <!-- Botão de Sair/Logout via POST (Padrão Django 4/5) -->
             <li class="nav-item ms-lg-2 mt-2 mt-lg-0">

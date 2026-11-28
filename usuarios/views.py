@@ -1,6 +1,7 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login
-from .models import Usuario
+from django.contrib.auth.decorators import login_required
+from .models import Usuario, Endereco
 
 # Create your views here.
 def telaLogin(request):
@@ -30,3 +31,16 @@ def telaLogin(request):
 
     return render(request, 'registration/login.html')
 
+@login_required
+def perfil(request):
+    usuario = request.user
+
+    try:
+        endereco = usuario.endereco
+    except Endereco.DoesNotExist:
+        endereco = None
+
+    return render(request, 'usuarios/perfil.html', {
+        'usuario': usuario,
+        'endereco': endereco,
+    })
