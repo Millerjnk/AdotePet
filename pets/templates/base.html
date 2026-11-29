@@ -56,8 +56,8 @@
       <div class="collapse navbar-collapse" id="navbarNav">
         <ul class="navbar-nav ms-auto align-items-center">
           <li class="nav-item"><a class="nav-link text-white fw-semibold" href="{% url 'lista_pets' %}">Pets</a></li>
-          <li class="nav-item"><a class="nav-link text-white fw-semibold" href="#">Visitas</a></li>
-          <li class="nav-item"><a class="nav-link text-white fw-semibold" href="#">Adoções</a></li>
+          <li class="nav-item"><a class="nav-link text-white fw-semibold" href="{% url 'lista_visitas' %}">Visitas</a></li>
+          <li class="nav-item"><a class="nav-link text-white fw-semibold" href="{% url 'minhas_adocoes' %}">Adoções</a></li>
 
           {% if user.is_authenticated %}
             <!-- Opção de cadastro visível APENAS para Responsáveis ('R') ou Admins -->
