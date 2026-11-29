@@ -1,6 +1,7 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login
 from django.contrib.auth.decorators import login_required
+from pets.models import Pet
 from .models import Usuario, Endereco
 
 # Create your views here.
@@ -40,7 +41,14 @@ def perfil(request):
     except Endereco.DoesNotExist:
         endereco = None
 
+    meus_pets = Pet.objects.none()
+
+    if usuario.tipo_usuario == 'R':
+        meus_pets = Pet.objects.filter(responsavel=usuario).select_related('raca', 'raca__especie')
+
+
     return render(request, 'usuarios/perfil.html', {
         'usuario': usuario,
         'endereco': endereco,
+        'meus_pets': meus_pets,
     })
