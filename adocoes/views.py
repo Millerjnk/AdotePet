@@ -37,12 +37,12 @@ def solicitar_adocao(request, pet_pk):
             aplicacao.status = 'P'
             aplicacao.save()
 
-        if pet.status == 'D':
-            pet.status = 'A'
-            pet.save()
+            if pet.status == 'D':
+                pet.status = 'A'
+                pet.save()
 
-        messages.success(request, 'Solicitação de adoção enviada com sucesso!')
-        return redirect('minhas_adocoes')
+            messages.success(request, 'Solicitação de adoção enviada com sucesso!')
+            return redirect('minhas_adocoes')
 
     else:
         form = AplicacaoAdocaoForm()
@@ -54,10 +54,10 @@ def minhas_adocoes(request):
     solicitacoes_feitas = AplicacaoAdocao.objects.filter(adotante=request.user).select_related('pet')
     solicitacoes_recebidas = AplicacaoAdocao.objects.none()
 
-    if request.user.tipo_usuario == 'R' or request.use.is_staff:
+    if request.user.tipo_usuario == 'R' or request.user.is_staff:
         solicitacoes_recebidas = AplicacaoAdocao.objects.filter(pet__responsavel= request.user).select_related('pet', 'adotante')
 
-    return render('adocoes/minhas_adocoes.html',{'solicitacoes_feitas': solicitacoes_feitas, 'solicitacoes_recebidas': solicitacoes_recebidas})
+    return render(request, 'adocoes/minhas_adocoes.html',{'solicitacoes_feitas': solicitacoes_feitas, 'solicitacoes_recebidas': solicitacoes_recebidas})
 
 @login_required
 def agendar_visita(request, aplicacao_pk):
@@ -81,21 +81,21 @@ def agendar_visita(request, aplicacao_pk):
 
 @login_required
 def  lista_visitas(request):
-    visitas = CronogramaVisita.objects.filter(aplicacao__adotante = request.user) | CronogramaVisita(aplicacao__pet__responsavel = request.user)
+    visitas = CronogramaVisita.objects.filter(aplicacao__adotante = request.user) | CronogramaVisita.objects.filter(aplicacao__pet__responsavel = request.user)
     visitas = visitas.distinct().select_related('aplicacao__pet', 'aplicacao__adotante')
     return render(request, 'adocoes/lista_visitas.html', {'visitas': visitas})
 
 @login_required
 @require_POST
-def atulizar_status_aplicacao(request, aplicacao_pk, novo_status):
+def atualizar_status_aplicacao(request, aplicacao_pk, novo_status):
     aplicacao = get_object_or_404(AplicacaoAdocao, pk= aplicacao_pk)
     pet = aplicacao.pet
-    eh__responsavel = pet.responsavel == request.user or request.user.is_staff
+    eh_responsavel = pet.responsavel == request.user or request.user.is_staff
     eh_adotante = aplicacao.adotante == request.user
 
-    if novo_status == 'C' and not (eh_adotante or eh__responsavel):
+    if novo_status == 'C' and not (eh_adotante or eh_responsavel):
         raise PermissionDenied()
-    if novo_status in ['A', 'R'] and not eh__responsavel:
+    if novo_status in ['A', 'R'] and not eh_responsavel:
         raise PermissionDenied()
 
     with transaction.atomic():
@@ -124,6 +124,6 @@ def atulizar_status_aplicacao(request, aplicacao_pk, novo_status):
             if not ainda_tem_ativas:
                 pet.status = 'D'
                 pet.save()
-            messages.info(request, 'Status da solitação atualizado.')
+            messages.info(request, 'Status da solicitação atualizado.')
 
     return redirect('minhas_adocoes')

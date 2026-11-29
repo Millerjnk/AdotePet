@@ -26,7 +26,7 @@ class CronogramaVisitaForm(forms.ModelForm):
             'observacoes': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
         }
 
-class TermoAdocaoForm(forms.ModelForm0):
+class TermoAdocaoForm(forms.ModelForm):
     class Meta:
         model = TermoAdocao
         fields = ['termos_aceitos', 'observacoes']

@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+
+{% block title %}Adoções - AdotePet{% endblock %}
+
+{% block content %}
+<h2 class="fw-bold text-dark mb-4">Gerenciamento de Adoções</h2>
+
+<!-- SEÇÃO DO RESPONSÁVEL (Solicitações Recebidas) -->
+{% if user.tipo_usuario == 'R' or user.is_staff %}
+  <div class="card shadow-sm border-0 mb-5">
+    <div class="card-header bg-custom-primary text-white">
+      <h5 class="mb-0 fw-bold">Solicitações Recebidas (Meus Pets)</h5>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Pet</th>
+              <th>Interessado</th>
+              <th>Moradia / Outros Pets</th>
+              <th>Motivação</th>
+              <th>Data</th>
+              <th>Status</th>
+              <th class="text-end">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for app in solicitacoes_recebidas %}
+              <tr>
+                <td class="fw-bold">
+                  <a href="{% url 'detalhe_pet' app.pet.pk %}" class="text-decoration-none">{{ app.pet.nome }}</a>
+                </td>
+                <td>
+                  {{ app.adotante.get_full_name|default:app.adotante.username }}<br>
+                  <small class="text-muted">{{ app.adotante.telefone }}</small>
+                </td>
+                <td>
+                  {{ app.get_tipo_moradia_display }}<br>
+                  <small class="text-muted">Outros animais: {% if app.outros_animais %}Sim{% else %}Não{% endif %}</small>
+                </td>
+                <td style="max-width: 250px;">
+                  <small>{{ app.motivacao }}</small>
+                </td>
+                <td>{{ app.data_solicitacao|date:"d/m/Y" }}</td>
+                <td>
+                  <span class="badge {% if app.status == 'P' %}bg-warning text-dark{% elif app.status == 'A' %}bg-success{% elif app.status == 'R' %}bg-danger{% else %}bg-secondary{% endif %}">
+                    {{ app.get_status_display }}
+                  </span>
+                </td>
+                <td class="text-end">
+                  {% if app.status == 'P' %}
+                    <div class="d-flex gap-1 justify-content-end flex-wrap">
+                      <a href="{% url 'agendar_visita' app.pk %}" class="btn btn-sm btn-info text-white fw-semibold">
+                        Agendar Visita
+                      </a>
+                      <form method="post" action="{% url 'atualizar_status_aplicacao' app.pk 'A' %}" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-success fw-semibold" onclick="return confirm('Confirmar aprovação desta adoção?')">
+                          Aprovar
+                        </button>
+                      </form>
+                      <form method="post" action="{% url 'atualizar_status_aplicacao' app.pk 'R' %}" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-danger fw-semibold" onclick="return confirm('Rejeitar esta solicitação?')">
+                          Rejeitar
+                        </button>
+                      </form>
+                    </div>
+                  {% elif app.status == 'A' %}
+                    <span class="text-success small fw-bold">Termo Emitido</span>
+                  {% else %}
+                    <span class="text-muted small">—</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="7" class="text-center text-muted py-4">Nenhuma solicitação recebida até o momento.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+{% endif %}
+
+<!-- SEÇÃO DO ADOTANTE (Solicitações Enviadas) -->
+<div class="card shadow-sm border-0 mb-4">
+  <div class="card-header bg-custom-light">
+    <h5 class="mb-0 fw-bold">Minhas Solicitações de Adoção</h5>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Pet</th>
+            <th>Responsável</th>
+            <th>Data do Pedido</th>
+            <th>Status</th>
+            <th class="text-end">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for app in solicitacoes_feitas %}
+            <tr>
+              <td class="fw-bold">
+                <a href="{% url 'detalhe_pet' app.pet.pk %}" class="text-decoration-none">{{ app.pet.nome }}</a>
+              </td>
+              <td>{{ app.pet.responsavel }}</td>
+              <td>{{ app.data_solicitacao|date:"d/m/Y" }}</td>
+              <td>
+                <span class="badge {% if app.status == 'P' %}bg-warning text-dark{% elif app.status == 'A' %}bg-success{% elif app.status == 'R' %}bg-danger{% else %}bg-secondary{% endif %}">
+                  {{ app.get_status_display }}
+                </span>
+              </td>
+              <td class="text-end">
+                {% if app.status == 'P' %}
+                  <form method="post" action="{% url 'atualizar_status_aplicacao' app.pk 'C' %}" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Deseja cancelar sua solicitação?')">
+                      Cancelar Pedido
+                    </button>
+                  </form>
+                {% elif app.status == 'A' %}
+                  <span class="text-success fw-bold small">Adoção Aprovada!</span>
+                {% else %}
+                  <span class="text-muted small">—</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="5" class="text-center text-muted py-4">
+                Você ainda não realizou nenhuma solicitação de adoção. <a href="{% url 'lista_pets' %}">Ver pets disponíveis</a>.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

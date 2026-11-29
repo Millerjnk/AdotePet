@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %}Visitas Agendadas - AdotePet{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="fw-bold text-dark mb-0">Cronograma de Visitas</h2>
+  <a href="{% url 'minhas_adocoes' %}" class="btn btn-custom-primary fw-semibold">Ver Solicitações</a>
+</div>
+
+<div class="card shadow-sm border-0">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Pet</th>
+            <th>Adotante</th>
+            <th>Responsável</th>
+            <th>Data e Horário</th>
+            <th>Local</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for visita in visitas %}
+            <tr>
+              <td class="fw-bold">{{ visita.aplicacao.pet.nome }}</td>
+              <td>{{ visita.aplicacao.adotante.get_full_name|default:visita.aplicacao.adotante.username }}</td>
+              <td>{{ visita.aplicacao.pet.responsavel }}</td>
+              <td>{{ visita.data|date:"d/m/Y" }} às {{ visita.horario|time:"H:i" }}</td>
+              <td>
+                {{ visita.local }}
+                {% if visita.observacoes %}
+                  <br><small class="text-muted">{{ visita.observacoes }}</small>
+                {% endif %}
+              </td>
+              <td>
+                <span class="badge {% if visita.status == 'A' %}bg-info text-dark{% elif visita.status == 'R' %}bg-success{% else %}bg-secondary{% endif %}">
+                  {{ visita.get_status_display }}
+                </span>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="6" class="text-center text-muted py-4">Nenhuma visita agendada no momento.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

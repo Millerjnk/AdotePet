@@ -90,8 +90,15 @@
     <a href="{% url 'editar_pet' pet.pk %}" class="btn btn-warning fw-bold">Editar</a>
     <a href="{% url 'remover_pet' pet.pk %}" class="btn btn-danger fw-bold">Remover</a>
   {% elif not user.is_authenticated or user.tipo_usuario == 'A' %}
-    <!-- Exibido para Adotantes ('A') ou Usuários Não Autenticados (Visitantes) -->
-    <a href="#" class="btn btn-success btn-lg fw-bold">Tenho Interesse</a>
+    {% if pet.status != 'C' %}
+      <a href="{% url 'solicitar_adocao' pet.pk %}" class="btn btn-success btn-lg fw-bold">
+        Tenho Interesse
+      </a>
+    {% else %}
+      <button class="btn btn-secondary btn-lg fw-bold" disabled>
+        Pet já Adotado
+      </button>
+    {% endif %}
   {% endif %}
 </div>
 {% endblock %}
