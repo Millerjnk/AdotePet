@@ -68,7 +68,9 @@
                       </form>
                     </div>
                   {% elif app.status == 'A' %}
-                    <span class="text-success small fw-bold">Termo Emitido</span>
+                    <a href="{% url 'ver_termo_adocao' app.pk %}" class="btn btn-sm btn-outline-success fw-semibold">
+                      Ver Termo
+                    </a>
                   {% else %}
                     <span class="text-muted small">—</span>
                   {% endif %}
@@ -125,7 +127,9 @@
                     </button>
                   </form>
                 {% elif app.status == 'A' %}
-                  <span class="text-success fw-bold small">Adoção Aprovada!</span>
+                  <a href="{% url 'ver_termo_adocao' app.pk %}" class="btn btn-sm btn-outline-success fw-semibold">
+                    Ver Termo
+                  </a>
                 {% else %}
                   <span class="text-muted small">—</span>
                 {% endif %}

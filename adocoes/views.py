@@ -127,3 +127,21 @@ def atualizar_status_aplicacao(request, aplicacao_pk, novo_status):
             messages.info(request, 'Status da solicitação atualizado.')
 
     return redirect('minhas_adocoes')
+
+
+@login_required
+def ver_termo_adocao(request, aplicacao_pk):
+    aplicacao =  get_object_or_404(AplicacaoAdocao.objects.select_related('pet', 'adotante', 'pet__responsavel'), pk=aplicacao_pk, status= 'A')
+
+    if(request.user != aplicacao.adotante and request.user != aplicacao.pet.responsavel and not request.user.is_staff()):
+        raise PermissionDenied('Você não tem permissão para visualizar este termo.')
+    termo, _ = TermoAdocao.objects.get_or_create(
+        aplicacao = aplicacao, 
+        defaults={
+            'responsavel': aplicacao.pet.responsavel,
+            'data_adocao': date.today(),
+            'termos_aceitos': True,
+        }
+    )
+
+    return render(request, 'adocoes/termo_adocao.html', {'termo': termo, 'aplicacao': aplicacao})
