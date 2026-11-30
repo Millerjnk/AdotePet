@@ -130,7 +130,7 @@
 
 <!-- Barra Superior de Navegação -->
 <div class="d-flex justify-content-between align-items-center mb-4">
-  <a href="{% url 'lista_pets' %}" class="btn btn-light bg-white border-0 shadow-sm btn-pill fw-semibold text-dark">
+  <a href="{{ request.GET.next|default:'' }}{% if not request.GET.next %}{% url 'lista_pets' %}{% endif %}" class="btn btn-light bg-white border-0 shadow-sm btn-pill fw-semibold text-dark">
     &larr; Voltar para o Catálogo
   </a>
 </div>
