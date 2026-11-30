@@ -1,104 +1,297 @@
 {% extends 'base.html' %}
 
-{% block title %}Detalhes de {{ pet.nome }} - AdotePet{% endblock %}
+{% block title %}{{ pet.nome }} - AdotePet{% endblock %}
 
 {% block content %}
-<a href="{% url 'lista_pets' %}" class="btn btn-outline-secondary mb-3">&larr; Voltar para o Catálogo</a>
+<style>
+  .pet-detail-card {
+    border: none;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+    background: #ffffff;
+  }
+  .pet-photo-wrapper {
+    width: 100%;
+    height: 100%;
+    min-height: 320px;
+    max-height: 400px;
+    border-radius: 16px;
+    overflow: hidden;
+    background: linear-gradient(135deg, #f3ebfa 0%, #e4effa 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #ebe2f5;
+  }
+  .pet-photo-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .pet-placeholder-initial {
+    width: 84px;
+    height: 84px;
+    border-radius: 24px;
+    background: linear-gradient(135deg, #9d65c9 0%, #834db3 100%);
+    color: #ffffff;
+    font-size: 2.2rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 20px rgba(157, 101, 201, 0.25);
+    margin-bottom: 0.75rem;
+  }
+  .attr-box {
+    background-color: #f8f9fc;
+    border: 1px solid #edf0f5;
+    border-radius: 12px;
+    padding: 0.75rem 1rem;
+  }
+  .attr-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #6c757d;
+    font-weight: 700;
+    display: block;
+    margin-bottom: 0.15rem;
+  }
+  .attr-value {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #212529;
+  }
+  .badge-soft-success {
+    background-color: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+  }
+  .badge-soft-purple {
+    background-color: #f3e8ff;
+    color: #7e22ce;
+    border: 1px solid #d8b4fe;
+  }
+  .badge-soft-secondary {
+    background-color: #f3f4f6;
+    color: #4b5563;
+    border: 1px solid #e5e7eb;
+  }
+  .badge-soft-info {
+    background-color: #e0f2fe;
+    color: #0369a1;
+    border: 1px solid #bae6fd;
+  }
+  .badge-soft-warning {
+    background-color: #fffbeb;
+    color: #b45309;
+    border: 1px solid #fde68a;
+  }
+  .badge-soft-danger {
+    background-color: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+  }
+  .section-card {
+    border: none;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.05);
+    background: #ffffff;
+  }
+  .section-header-clean {
+    background: #ffffff;
+    border-bottom: 1px solid #f0f2f5;
+    padding: 1.25rem 1.75rem;
+  }
+  .table-modern thead th {
+    background-color: #f8f9fc;
+    color: #6c757d;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 700;
+    border-bottom: 1px solid #edf0f5;
+    padding: 0.9rem 1.5rem;
+  }
+  .table-modern tbody td {
+    padding: 1.05rem 1.5rem;
+    border-bottom: 1px solid #f3f5f8;
+    vertical-align: middle;
+  }
+  .table-modern tbody tr:last-child td {
+    border-bottom: none;
+  }
+  .table-modern tbody tr:hover {
+    background-color: #fafbfe;
+  }
+  .btn-pill {
+    border-radius: 50rem;
+    padding: 0.55rem 1.35rem;
+  }
+</style>
 
-<!-- CARD COM FOTO À ESQUERDA E DADOS AO LADO -->
-<div class="card shadow-sm border-0 mb-4">
-  <div class="card-body">
-    <div class="row align-items-center">
-      
-      <!-- COLUNA DA ESQUERDA: FOTO DO PET -->
-      <div class="col-md-5 mb-3 mb-md-0 text-center">
+<!-- Barra Superior de Navegação -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <a href="{% url 'lista_pets' %}" class="btn btn-light bg-white border-0 shadow-sm btn-pill fw-semibold text-dark">
+    &larr; Voltar para o Catálogo
+  </a>
+
+  {% if user.is_authenticated and user == pet.responsavel or user.is_staff %}
+    <div class="d-flex gap-2">
+      <a href="{% url 'editar_pet' pet.pk %}" class="btn btn-outline-primary bg-white btn-pill fw-semibold shadow-sm">
+        Editar Pet
+      </a>
+    </div>
+  {% endif %}
+</div>
+
+<!-- Card Principal do Pet -->
+<div class="pet-detail-card p-4 p-md-5 mb-4">
+  <div class="row g-4 align-items-center">
+    <!-- Coluna da Foto -->
+    <div class="col-lg-5">
+      <div class="pet-photo-wrapper">
         {% if pet.foto %}
-          <img src="{{ pet.foto.url }}" 
-               class="img-fluid rounded shadow-sm border" 
-               alt="{{ pet.nome }}" 
-               style="max-height: 350px; width: 100%; object-fit: cover; object-position: center;">
+          <img src="{{ pet.foto.url }}" alt="{{ pet.nome }}">
         {% else %}
-          <div class="bg-secondary text-white rounded d-flex align-items-center justify-content-center shadow-sm" style="height: 280px;">
-            <span>Sem Foto Disponível</span>
+          <div class="pet-placeholder-initial">{{ pet.nome|slice:":1"|upper }}</div>
+          <span class="fw-semibold text-muted small">Sem foto cadastrada</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Coluna de Informações -->
+    <div class="col-lg-7">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+        <div>
+          <span class="text-muted small fw-semibold d-block mb-1">
+            Responsável: <strong class="text-dark">{{ pet.responsavel.get_full_name|default:pet.responsavel.username }}</strong>
+          </span>
+          <h1 class="fw-bold text-dark mb-0">{{ pet.nome }}</h1>
+        </div>
+
+        <span class="badge rounded-pill px-3 py-2 fw-semibold fs-6
+          {% if pet.status == 'D' %}badge-soft-success
+          {% elif pet.status == 'E' or pet.status == 'A' %}badge-soft-purple
+          {% else %}badge-soft-secondary{% endif %}">
+          {{ pet.get_status_display }}
+        </span>
+      </div>
+
+      <p class="text-muted mb-4">{{ pet.raca|default:"Sem Raça Definida (SRD)" }}</p>
+
+      <!-- Grid de Características -->
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-sm-4">
+          <div class="attr-box">
+            <span class="attr-label">Porte</span>
+            <span class="attr-value">{{ pet.get_porte_display }}</span>
+          </div>
+        </div>
+        <div class="col-6 col-sm-4">
+          <div class="attr-box">
+            <span class="attr-label">Sexo</span>
+            <span class="attr-value">{{ pet.get_sexo_display }}</span>
+          </div>
+        </div>
+        <div class="col-6 col-sm-4">
+          <div class="attr-box">
+            <span class="attr-label">Peso</span>
+            <span class="attr-value">
+              {% if pet.peso %}{{ pet.peso }} kg{% else %}Não informado{% endif %}
+            </span>
+          </div>
+        </div>
+        {% if pet.data_nascimento %}
+          <div class="col-6 col-sm-4">
+            <div class="attr-box">
+              <span class="attr-label">Nascimento</span>
+              <span class="attr-value">{{ pet.data_nascimento|date:"d/m/Y" }}</span>
+            </div>
           </div>
         {% endif %}
       </div>
 
-      <!-- COLUNA DA DIREITA: INFORMAÇÕES DO PET -->
-      <div class="col-md-7">
-        <h2 class="fw-bold text-dark mb-3">{{ pet.nome }}</h2>
-        
-        <div class="mb-2">
-          <strong>Responsável:</strong> {{ pet.responsavel|default:"ONG / Protetor" }}
-        </div>
-        <div class="mb-2">
-          <strong>Raça:</strong> {{ pet.raca|default:"SRD / Não informada" }}
-        </div>
-        <div class="mb-2">
-          <strong>Porte:</strong> {{ pet.get_porte_display|default:pet.porte }}
-        </div>
-        <div class="mb-2">
-          <strong>Sexo:</strong> {{ pet.get_sexo_display|default:pet.sexo }}
-        </div>
-        <div class="mb-2">
-          <strong>Status:</strong> 
-          <span class="badge bg-custom-primary text-white ms-1">
-            {{ pet.get_status_display|default:pet.status }}
-          </span>
-        </div>
+      <!-- Botão de Ação (Adoção) -->
+      <div class="pt-2">
+        {% if pet.status == 'D' %}
+          {% if user.is_authenticated %}
+            {% if user != pet.responsavel %}
+              <a href="{% url 'solicitar_adocao' pet.pk %}" class="btn btn-custom-primary btn-lg btn-pill fw-bold shadow-sm px-4">
+                Quero Adotar {{ pet.nome }}
+              </a>
+            {% else %}
+              <span class="text-muted small fst-italic">Você é o responsável por este pet.</span>
+            {% endif %}
+          {% else %}
+            <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-custom-primary btn-lg btn-pill fw-bold shadow-sm px-4">
+              Entrar para Adotar
+            </a>
+          {% endif %}
+        {% else %}
+          <div class="alert alert-light border rounded-pill d-inline-block px-4 py-2 mb-0 text-muted small fw-semibold">
+            Este pet está com status "{{ pet.get_status_display }}" e não está recebendo novas solicitações no momento.
+          </div>
+        {% endif %}
       </div>
-
     </div>
   </div>
 </div>
 
-<!-- TABELA DE REGISTROS MÉDICOS -->
-<div class="card shadow-sm border-0 mb-4">
-  <div class="card-header bg-custom-light">
-    <h5 class="mb-0 fw-bold">Histórico / Registros Médicos</h5>
+<!-- Histórico / Registros Médicos -->
+<div class="section-card mb-5">
+  <div class="section-header-clean d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div>
+      <h5 class="mb-0 fw-bold text-dark">Histórico / Registros Médicos</h5>
+      <small class="text-muted">Vacinas, consultas, cirurgias e acompanhamento veterinário</small>
+    </div>
+    {% if user.is_authenticated and user == pet.responsavel or user.is_staff %}
+      <a href="{% url 'adicionar_registro_medico' pet.pk %}" class="btn btn-sm btn-custom-primary btn-pill fw-semibold">
+        + Novo Registro
+      </a>
+    {% endif %}
   </div>
-  <div class="card-body p-0">
-    <table class="table table-striped mb-0">
+
+  <div class="table-responsive">
+    <table class="table table-modern mb-0">
       <thead>
         <tr>
-          <th>Data</th>
-          <th>Tipo</th>
-          <th>Descrição</th>
+          <th style="width: 18%;">Data</th>
+          <th style="width: 20%;">Tipo</th>
+          <th style="width: 62%;">Descrição</th>
         </tr>
       </thead>
       <tbody>
-        {% for registro in registros_medicos %}
+        {% for reg in registros %}
           <tr>
-            <td>{{ registro.data|date:"d/m/Y" }}</td>
-            <td>{{ registro.tipo }}</td>
-            <td>{{ registro.descricao }}</td>
+            <td class="fw-semibold text-dark">
+              {{ reg.data|date:"d/m/Y" }}
+            </td>
+            <td>
+              <span class="badge rounded-pill px-3 py-2 fw-semibold
+                {% if reg.get_tipo_display == 'Vacina' %}badge-soft-success
+                {% elif reg.get_tipo_display == 'Consulta' %}badge-soft-info
+                {% elif reg.get_tipo_display == 'Cirurgia' %}badge-soft-danger
+                {% else %}badge-soft-secondary{% endif %}">
+                {{ reg.get_tipo_display }}
+              </span>
+            </td>
+            <td class="text-secondary">
+              {{ reg.descricao }}
+            </td>
           </tr>
         {% empty %}
           <tr>
-            <td colspan="3" class="text-center text-muted p-3">Nenhum registro médico cadastrado para este pet.</td>
+            <td colspan="3" class="text-center py-5 text-muted">
+              Nenhum registro médico cadastrado para {{ pet.nome }} até o momento.
+            </td>
           </tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
-</div>
-
-<!-- BOTÕES DE AÇÃO -->
-<div class="d-flex gap-2 justify-content-end mb-4">
-  {% if pode_gerenciar %}
-    <!-- Exibido apenas ao responsável deste pet -->
-    <a href="{% url 'editar_pet' pet.pk %}" class="btn btn-warning fw-bold">Editar</a>
-    <a href="{% url 'remover_pet' pet.pk %}" class="btn btn-danger fw-bold">Remover</a>
-  {% elif not user.is_authenticated or user.tipo_usuario == 'A' %}
-    {% if pet.status != 'C' %}
-      <a href="{% url 'solicitar_adocao' pet.pk %}" class="btn btn-success btn-lg fw-bold">
-        Tenho Interesse
-      </a>
-    {% else %}
-      <button class="btn btn-secondary btn-lg fw-bold" disabled>
-        Pet já Adotado
-      </button>
-    {% endif %}
-  {% endif %}
 </div>
 {% endblock %}
