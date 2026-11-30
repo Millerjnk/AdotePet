@@ -2,11 +2,37 @@ from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.db import transaction
 from pets.models import Pet
 from .models import Usuario, Endereco
-from .forms import UsuarioForm
+from .forms import UsuarioForm, UsuarioCadastroForm, EnderecoForm
 
-# Create your views here.
+def cadastrar_usuario(request):
+    if request.user.is_authenticated:
+        return redirect('lista_pets')
+
+    if request.method == 'POST':
+        user_form = UsuarioCadastroForm(request.POST)
+        endereco_form = EnderecoForm(request.POST)
+
+        if user_form.is_valid() and endereco_form.is_valid():
+            with transaction.atomic():
+                usuario = user_form.save()
+                endereco = endereco_form.save(commit= False)
+                endereco.usuario = usuario
+                endereco.save()
+
+            login(request, usuario)
+            messages.success(request, f'Bem-vindo(a) ao AdotePet, {usuario.first_name or usuario.username}!')
+            return redirect('lista_pets')
+        else:
+            messages.error(request, 'Por favor, verifique os campos destacados abaixo.')
+    else:
+        user_form = UsuarioCadastroForm()
+        endereco_form = EnderecoForm()
+
+    return render(request, 'usuarios/cadastrar_usuario.html', {'user_form': user_form, "endereco_form": endereco_form})
+
 def telaLogin(request):
     if request.method == 'POST':
         username = request.POST.get('username')

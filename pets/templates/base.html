@@ -89,9 +89,8 @@
           {% else %}
             <!-- Se o usuário estiver deslogado -->
             <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
-              <a class="btn btn-outline-light btn-sm fw-semibold px-3" href="{% url 'login' %}">
-                Entrar
-              </a>
+              <a class="btn btn-outline-light btn-sm fw-semibold px-3" href="{% url 'login' %}">Entrar</a>
+              <a class="btn btn-light btn-sm fw-semibold rounded-pill px-3 ms-2" href="{% url 'cadastrar_usuario' %}">Criar Conta</a>
             </li>
           {% endif %}
         </ul>
