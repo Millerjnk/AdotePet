@@ -1,39 +1,187 @@
 {% extends 'base.html' %}
 
-{% block title %}Cadastrar Pet - AdotePet{% endblock %}
+{% block title %}Cadastrar Novo Pet - AdotePet{% endblock %}
 
 {% block content %}
+<style>
+  .form-card {
+    border: none;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+    background: #ffffff;
+  }
+  .form-header-purple {
+    background: linear-gradient(135deg, #9d65c9 0%, #834db3 100%);
+    color: #fff;
+    padding: 1.5rem 2rem;
+  }
+  .form-body-clean {
+    padding: 2rem;
+  }
+  .form-label-modern {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #374151;
+    margin-bottom: 0.4rem;
+  }
+  .form-body-clean .form-control,
+  .form-body-clean .form-select {
+    border-radius: 10px;
+    border: 1px solid #dfe3eb;
+    padding: 0.65rem 0.95rem;
+    background-color: #fafbfe;
+    transition: all 0.2s ease;
+  }
+  .form-body-clean .form-control:focus,
+  .form-body-clean .form-select:focus {
+    background-color: #ffffff;
+    border-color: #9d65c9;
+    box-shadow: 0 0 0 0.2rem rgba(157, 101, 201, 0.18);
+  }
+  .photo-upload-box {
+    background-color: #f8f6fc;
+    border: 2px dashed #d6c2ea;
+    border-radius: 14px;
+    padding: 1.15rem;
+    transition: border-color 0.2s ease;
+  }
+  .photo-upload-box:hover {
+    border-color: #9d65c9;
+  }
+  .photo-preview-thumb {
+    width: 68px;
+    height: 68px;
+    border-radius: 12px;
+    object-fit: cover;
+    background: #ede2f7;
+    color: #834db3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.75rem;
+    text-align: center;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .btn-pill {
+    border-radius: 50rem;
+    padding: 0.55rem 1.4rem;
+  }
+</style>
+
 <div class="row justify-content-center py-3">
-  <div class="col-md-8">
-    <div class="card shadow border-0">
-      <div class="card-header bg-custom-primary text-white">
-        <h4 class="mb-0 fw-bold">Cadastrar Novo Pet</h4>
+  <div class="col-lg-8 col-md-10">
+    <div class="form-card">
+      <div class="form-header-purple">
+        <h4 class="mb-1 fw-bold">Cadastrar Novo Pet</h4>
+        <p class="mb-0 small opacity-75">Preencha as características do animal para disponibilizá-lo para adoção.</p>
       </div>
-      <div class="card-body p-4">
-        <form method="POST" enctype="multipart/form-data" novalidate>
+
+      <div class="form-body-clean">
+        <form method="post" enctype="multipart/form-data">
           {% csrf_token %}
 
-          {% for field in form %}
-            <div class="mb-3">
-              <label for="{{ field.id_for_label }}" class="form-label fw-semibold">{{ field.label }}</label>
-              {{ field }}
-              {% if field.errors %}
-                <div class="text-danger small mt-1">
-                  {% for error in field.errors %}
-                    <p class="mb-0">{{ error }}</p>
-                  {% endfor %}
-                </div>
+          <!-- Upload de Foto com Preview -->
+          <div class="photo-upload-box d-flex align-items-center gap-3 mb-4">
+            <div class="photo-preview-thumb" id="previewContainer">
+              {% if form.instance.foto %}
+                <img src="{{ form.instance.foto.url }}" alt="Foto do pet" style="width: 100%; height: 100%; object-fit: cover;">
+              {% else %}
+                <span>Foto<br>do Pet</span>
               {% endif %}
             </div>
-          {% endfor %}
+            <div class="flex-grow-1">
+              <label for="{{ form.foto.id_for_label }}" class="form-label-modern d-block">
+                Foto de Perfil do Pet
+              </label>
+              {{ form.foto }}
+              {% if form.foto.errors %}
+                <div class="text-danger small mt-1">{{ form.foto.errors }}</div>
+              {% endif %}
+            </div>
+          </div>
 
-          <div class="d-flex justify-content-between mt-4">
-            <a href="{% url 'lista_pets' %}" class="btn btn-secondary">Cancelar</a>
-            <button type="submit" class="btn btn-custom-primary px-4 fw-bold">Salvar Pet</button>
+          <!-- Linha 1: Nome e Raça -->
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label for="{{ form.nome.id_for_label }}" class="form-label-modern">Nome</label>
+              {{ form.nome }}
+              {% if form.nome.errors %}<div class="text-danger small mt-1">{{ form.nome.errors }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label for="{{ form.raca.id_for_label }}" class="form-label-modern">Raça</label>
+              {{ form.raca }}
+              {% if form.raca.errors %}<div class="text-danger small mt-1">{{ form.raca.errors }}</div>{% endif %}
+            </div>
+          </div>
+
+          <!-- Linha 2: Data de Nascimento e Peso -->
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label for="{{ form.data_nascimento.id_for_label }}" class="form-label-modern">Data de Nascimento</label>
+              {{ form.data_nascimento }}
+              {% if form.data_nascimento.errors %}<div class="text-danger small mt-1">{{ form.data_nascimento.errors }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label for="{{ form.peso.id_for_label }}" class="form-label-modern">Peso (kg)</label>
+              {{ form.peso }}
+              {% if form.peso.errors %}<div class="text-danger small mt-1">{{ form.peso.errors }}</div>{% endif %}
+            </div>
+          </div>
+
+          <!-- Linha 3: Sexo, Porte e Status -->
+          <div class="row g-3 mb-4">
+            <div class="col-md-4">
+              <label for="{{ form.sexo.id_for_label }}" class="form-label-modern">Sexo</label>
+              {{ form.sexo }}
+              {% if form.sexo.errors %}<div class="text-danger small mt-1">{{ form.sexo.errors }}</div>{% endif %}
+            </div>
+            <div class="col-md-4">
+              <label for="{{ form.porte.id_for_label }}" class="form-label-modern">Porte</label>
+              {{ form.porte }}
+              {% if form.porte.errors %}<div class="text-danger small mt-1">{{ form.porte.errors }}</div>{% endif %}
+            </div>
+            <div class="col-md-4">
+              <label for="{{ form.status.id_for_label }}" class="form-label-modern">Status</label>
+              {{ form.status }}
+              {% if form.status.errors %}<div class="text-danger small mt-1">{{ form.status.errors }}</div>{% endif %}
+            </div>
+          </div>
+
+          <hr class="my-4 text-muted opacity-25">
+
+          <div class="d-flex justify-content-between align-items-center">
+            <a href="{% url 'lista_pets' %}" class="btn btn-outline-secondary btn-pill fw-semibold">
+              Cancelar
+            </a>
+            <button type="submit" class="btn btn-custom-primary btn-pill fw-bold shadow-sm">
+              Salvar Pet
+            </button>
           </div>
         </form>
       </div>
     </div>
   </div>
 </div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const fileInput = document.querySelector('input[type="file"]');
+    const preview = document.getElementById('previewContainer');
+    if (fileInput && preview) {
+      fileInput.addEventListener('change', function (e) {
+        const file = e.target.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            preview.innerHTML = `<img src="${ev.target.result}" style="width: 100%; height: 100%; object-fit: cover;">`;
+          };
+          reader.readAsDataURL(file);
+        }
+      });
+    }
+  });
+</script>
 {% endblock %}
