@@ -5,33 +5,95 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}AdotePet{% endblock %}</title>
   
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
   <!-- Bootstrap CSS -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   
   <!-- Estilos e Cores Padrão da Aplicação -->
   <style>
     :root {
-      --cor-principal: #a374dd;
+      --cor-principal: #9d65c9;
+      --cor-principal-escura: #834db3;
       --cor-fundo-suave: #feffff;
     }
 
+    html {
+      font-size: 14px; /* Escala global do Bootstrap: deixa fontes, botões e espaçamentos mais compactos no zoom 100% */
+    }
+
     body {
-      background-color: #8bdcffae;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #bae6fd;
+      background-image:
+        radial-gradient(at 15% 15%, rgba(240, 249, 255, 0.9) 0px, transparent 50%),
+        radial-gradient(at 85% 85%, rgba(165, 180, 252, 0.42) 0px, transparent 55%),
+        linear-gradient(135deg, #bae6fd 0%, #7dd3fc 52%, #c7d2fe 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
+      color: #1f2937;
+    }
+
+    .navbar-modern {
+      background: linear-gradient(135deg, #9d65c9 0%, #834db3 100%);
+      padding: 0.6rem 0;
+      box-shadow: 0 4px 20px rgba(131, 77, 179, 0.22);
+    }
+
+    .navbar-modern .navbar-brand {
+      font-weight: 800;
+      font-size: 1.35rem; 
+      letter-spacing: -0.02em;
+    }
+
+    .navbar-modern .nav-link {
+      color: rgba(255, 255, 255, 0.92) !important;
+      font-weight: 600;
+      font-size: 0.92rem;
+      padding: 0.45rem 0.95rem !important;
+      border-radius: 50rem;
+      transition: all 0.2s ease;
+    }
+
+    .navbar-modern .nav-link:hover {
+      background-color: rgba(255, 255, 255, 0.16);
+      color: #ffffff !important;
+    }
+
+    .btn-nav-highlight {
+      background-color: #ffffff !important;
+      color: var(--cor-principal-escura) !important;
+      font-weight: 700;
+      font-size: 0.88rem;
+      border-radius: 50rem;
+      padding: 0.45rem 1.1rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      transition: all 0.2s ease;
+    }
+
+    .btn-nav-highlight:hover {
+      background-color: #f5effb !important;
+      transform: translateY(-1px);
     }
 
     .bg-custom-primary {
-      background-color: var(--cor-principal) !important;
+      background: linear-gradient(135deg, #9d65c9 0%, #834db3 100%) !important;
     }
 
     .btn-custom-primary {
-      background-color: var(--cor-principal) !important;
+      background: linear-gradient(135deg, #9d65c9 0%, #834db3 100%) !important;
       color: #ffffff !important;
       border: none;
+      transition: all 0.2s ease;
     }
 
     .btn-custom-primary:hover {
-      background-color: #8f5ec4 !important;
+      background: linear-gradient(135deg, #8e56ba 0%, #733fa3 100%) !important;
       color: #ffffff !important;
+      transform: translateY(-1px);
     }
 
     .bg-custom-light {
@@ -41,46 +103,57 @@
     .border-custom {
       border-color: var(--cor-principal) !important;
     }
+
+    .alert-modern {
+      border: none;
+      border-radius: 14px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+      font-weight: 600;
+    }
   </style>
   {% block extra_css %}{% endblock %}
 </head>
 <body>
 
   <!-- NAVBAR PADRÃO DA APLICAÇÃO -->
-  <nav class="navbar navbar-expand-lg navbar-dark bg-custom-primary mb-4 shadow-sm">
+  <nav class="navbar navbar-expand-lg navbar-dark navbar-modern mb-4">
     <div class="container">
-      <a class="navbar-brand fw-bold" href="{% url 'lista_pets' %}">AdotePet</a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <a class="navbar-brand text-white" href="{% url 'lista_pets' %}">AdotePet</a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
         <span class="navbar-toggler-icon"></span>
       </button>
+
       <div class="collapse navbar-collapse" id="navbarNav">
-        <ul class="navbar-nav ms-auto align-items-center">
-          <li class="nav-item"><a class="nav-link text-white fw-semibold" href="{% url 'lista_pets' %}">Pets</a></li>
-          <li class="nav-item"><a class="nav-link text-white fw-semibold" href="{% url 'lista_visitas' %}">Visitas</a></li>
-          <li class="nav-item"><a class="nav-link text-white fw-semibold" href="{% url 'minhas_adocoes' %}">Adoções</a></li>
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-1 mt-2 mt-lg-0">
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'lista_pets' %}">Pets</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'lista_visitas' %}">Visitas</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'minhas_adocoes' %}">Adoções</a>
+          </li>
 
           {% if user.is_authenticated %}
             <!-- Opção de cadastro visível APENAS para Responsáveis ('R') ou Admins -->
             {% if user.tipo_usuario == 'R' or user.is_staff %}
-              <li class="nav-item">
-                <a class="nav-link btn btn-custom-primary text-white fw-semibold" href="{% url 'cadastrar_pet' %}">
-                  Cadastrar
+              <li class="nav-item ms-lg-1">
+                <a class="btn btn-nav-highlight text-decoration-none" href="{% url 'cadastrar_pet' %}">
+                  + Cadastrar Pet
                 </a>
               </li>
             {% endif %}
 
-            <li class="nav-item">
-                <a class="nav-link text-white fw-semibold"
-                  href="{% url 'perfil' %}">
-                    Meu Perfil
-                </a>
+            <li class="nav-item ms-lg-1">
+              <a class="nav-link" href="{% url 'perfil' %}">Meu Perfil</a>
             </li>
 
             <!-- Botão de Sair/Logout via POST (Padrão Django 4/5) -->
             <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
               <form method="post" action="{% url 'logout' %}" class="d-inline">
                 {% csrf_token %}
-                <button type="submit" class="btn btn-outline-light btn-sm fw-semibold px-3">
+                <button type="submit" class="btn btn-outline-light btn-sm fw-semibold rounded-pill px-3">
                   Sair
                 </button>
               </form>
@@ -88,9 +161,12 @@
 
           {% else %}
             <!-- Se o usuário estiver deslogado -->
-            <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
-              <a class="btn btn-outline-light btn-sm fw-semibold px-3" href="{% url 'login' %}">
+            <li class="nav-item d-flex align-items-center gap-2 ms-lg-2 mt-2 mt-lg-0">
+              <a class="btn btn-outline-light btn-sm fw-semibold rounded-pill px-3" href="{% url 'login' %}">
                 Entrar
+              </a>
+              <a class="btn btn-nav-highlight text-decoration-none" href="{% url 'cadastrar_usuario' %}">
+                Criar Conta
               </a>
             </li>
           {% endif %}
@@ -103,7 +179,7 @@
   <div class="container">
     {% if messages %}
       {% for message in messages %}
-        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-modern alert-dismissible fade show mb-4" role="alert">
           {{ message }}
           <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>

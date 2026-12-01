@@ -1,0 +1,276 @@
+{% extends 'base.html' %}
+
+{% block title %}Criar Conta - AdotePet{% endblock %}
+
+{% block content %}
+<style>
+  .form-card {
+    border: none;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+    background: #ffffff;
+  }
+  .form-header-purple {
+    background: linear-gradient(135deg, #9d65c9 0%, #834db3 100%);
+    color: #fff;
+    padding: 1.6rem 2rem;
+  }
+  .form-body-clean {
+    padding: 2rem;
+  }
+  .section-divider-title {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 800;
+    color: #834db3;
+    border-bottom: 1px solid #f0e8f8;
+    padding-bottom: 0.45rem;
+    margin-bottom: 1.15rem;
+  }
+  .form-label-modern {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #374151;
+    margin-bottom: 0.35rem;
+  }
+  .form-body-clean .form-control,
+  .form-body-clean .form-select {
+    border-radius: 10px;
+    border: 1px solid #dfe3eb;
+    padding: 0.6rem 0.9rem;
+    background-color: #fafbfe;
+    transition: all 0.2s ease;
+  }
+  .form-body-clean .form-control:focus,
+  .form-body-clean .form-select:focus {
+    background-color: #ffffff;
+    border-color: #9d65c9;
+    box-shadow: 0 0 0 0.2rem rgba(157, 101, 201, 0.18);
+  }
+  .role-option {
+    border: 2px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 1rem 1.15rem;
+    cursor: pointer;
+    background-color: #fafbfe;
+    transition: all 0.2s ease;
+    height: 100%;
+  }
+  .role-option:hover {
+    border-color: #c7a4e6;
+    background-color: #faf6fe;
+  }
+  .role-option.active {
+    border-color: #9d65c9;
+    background-color: #f5effb;
+    box-shadow: 0 4px 14px rgba(157, 101, 201, 0.14);
+  }
+  .btn-pill {
+    border-radius: 50rem;
+    padding: 0.6rem 1.6rem;
+  }
+</style>
+
+<div class="row justify-content-center py-3">
+  <div class="col-lg-8 col-md-10">
+    <div class="form-card mb-5">
+      <div class="form-header-purple">
+        <h4 class="mb-1 fw-bold">Criar Conta no AdotePet</h4>
+        <p class="mb-0 small opacity-75">Cadastre-se para adotar um amigo ou divulgar pets que precisam de um lar.</p>
+      </div>
+
+      <div class="form-body-clean">
+        <form method="post" novalidate>
+          {% csrf_token %}
+
+          <!-- Seletor Visual de Tipo de Conta -->
+          <div class="section-divider-title">1. Como você deseja usar o AdotePet?</div>
+          <div class="d-none">
+            {{ user_form.tipo_usuario }}
+          </div>
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <div class="role-option" data-role="A" onclick="selecionarPerfil('A')">
+                <div class="fw-bold text-dark mb-1">Quero Adotar um Pet</div>
+                <small class="text-muted d-block">Explore o catálogo, agende visitas e envie solicitações de adoção.</small>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="role-option" data-role="R" onclick="selecionarPerfil('R')">
+                <div class="fw-bold text-dark mb-1">Sou Responsável / Protetor</div>
+                <small class="text-muted d-block">Cadastre pets, gerencie pedidos de adoção e emita termos.</small>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dados Pessoais e Acesso -->
+          <div class="section-divider-title">2. Dados Pessoais e Acesso</div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label for="{{ user_form.first_name.id_for_label }}" class="form-label-modern">Nome</label>
+              {{ user_form.first_name }}
+              {% if user_form.first_name.errors %}<div class="text-danger small mt-1">{{ user_form.first_name.errors }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label for="{{ user_form.last_name.id_for_label }}" class="form-label-modern">Sobrenome</label>
+              {{ user_form.last_name }}
+              {% if user_form.last_name.errors %}<div class="text-danger small mt-1">{{ user_form.last_name.errors }}</div>{% endif %}
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label for="{{ user_form.username.id_for_label }}" class="form-label-modern">Usuário</label>
+              {{ user_form.username }}
+              {% if user_form.username.errors %}<div class="text-danger small mt-1">{{ user_form.username.errors }}</div>{% endif %}
+            </div>
+            <div class="col-md-4">
+              <label for="{{ user_form.email.id_for_label }}" class="form-label-modern">E-mail</label>
+              {{ user_form.email }}
+              {% if user_form.email.errors %}<div class="text-danger small mt-1">{{ user_form.email.errors }}</div>{% endif %}
+            </div>
+            <div class="col-md-4">
+              <label for="{{ user_form.telefone.id_for_label }}" class="form-label-modern">Telefone / WhatsApp</label>
+              {{ user_form.telefone }}
+              {% if user_form.telefone.errors %}<div class="text-danger small mt-1">{{ user_form.telefone.errors }}</div>{% endif %}
+            </div>
+          </div>
+
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label for="{{ user_form.password1.id_for_label }}" class="form-label-modern">Senha</label>
+              {{ user_form.password1 }}
+              {% if user_form.password1.errors %}<div class="text-danger small mt-1">{{ user_form.password1.errors }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label for="{{ user_form.password2.id_for_label }}" class="form-label-modern">Confirmar Senha</label>
+              {{ user_form.password2 }}
+              {% if user_form.password2.errors %}<div class="text-danger small mt-1">{{ user_form.password2.errors }}</div>{% endif %}
+            </div>
+          </div>
+
+          <!-- Endereço -->
+          <div class="section-divider-title">3. Endereço</div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-3">
+              <label for="{{ endereco_form.cep.id_for_label }}" class="form-label-modern">CEP</label>
+              {{ endereco_form.cep }}
+              {% if endereco_form.cep.errors %}<div class="text-danger small mt-1">{{ endereco_form.cep.errors }}</div>{% endif %}
+            </div>
+            <div class="col-md-7">
+              <label for="{{ endereco_form.logradouro.id_for_label }}" class="form-label-modern">Logradouro</label>
+              {{ endereco_form.logradouro }}
+              {% if endereco_form.logradouro.errors %}<div class="text-danger small mt-1">{{ endereco_form.logradouro.errors }}</div>{% endif %}
+            </div>
+            <div class="col-md-2">
+              <label for="{{ endereco_form.numero.id_for_label }}" class="form-label-modern">Número</label>
+              {{ endereco_form.numero }}
+              {% if endereco_form.numero.errors %}<div class="text-danger small mt-1">{{ endereco_form.numero.errors }}</div>{% endif %}
+            </div>
+          </div>
+
+          <div class="row g-3 mb-4">
+            <div class="col-md-4">
+              <label for="{{ endereco_form.complemento.id_for_label }}" class="form-label-modern">Complemento</label>
+              {{ endereco_form.complemento }}
+            </div>
+            <div class="col-md-4">
+              <label for="{{ endereco_form.bairro.id_for_label }}" class="form-label-modern">Bairro</label>
+              {{ endereco_form.bairro }}
+              {% if endereco_form.bairro.errors %}<div class="text-danger small mt-1">{{ endereco_form.bairro.errors }}</div>{% endif %}
+            </div>
+            <div class="col-md-3">
+              <label for="{{ endereco_form.cidade.id_for_label }}" class="form-label-modern">Cidade</label>
+              {{ endereco_form.cidade }}
+              {% if endereco_form.cidade.errors %}<div class="text-danger small mt-1">{{ endereco_form.cidade.errors }}</div>{% endif %}
+            </div>
+            <div class="col-md-1">
+              <label for="{{ endereco_form.uf.id_for_label }}" class="form-label-modern">UF</label>
+              {{ endereco_form.uf }}
+              {% if endereco_form.uf.errors %}<div class="text-danger small mt-1">{{ endereco_form.uf.errors }}</div>{% endif %}
+            </div>
+          </div>
+
+          <hr class="my-4 text-muted opacity-25">
+
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span class="small text-muted">
+              Já possui uma conta? <a href="{% url 'login' %}" class="fw-bold text-decoration-none" style="color: #834db3;">Fazer login</a>
+            </span>
+            <button type="submit" class="btn btn-custom-primary btn-pill fw-bold shadow-sm">
+              Concluir Cadastro
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function selecionarPerfil(valor) {
+    const select = document.getElementById('{{ user_form.tipo_usuario.id_for_label }}');
+    if (select) select.value = valor;
+    document.querySelectorAll('.role-option').forEach(el => {
+      el.classList.toggle('active', el.dataset.role === valor);
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    const select = document.getElementById('{{ user_form.tipo_usuario.id_for_label }}');
+    selecionarPerfil(select && select.value ? select.value : 'A');
+
+    // Autopreenchimento de endereço via CEP
+    const cepInput = document.getElementById('{{ endereco_form.cep.id_for_label }}');
+    if (cepInput) {
+      cepInput.addEventListener('blur', function () {
+        const cep = this.value.replace(/\D/g, '');
+        if (cep.length === 8) {
+          fetch(`https://viacep.com.br/ws/${cep}/json/`)
+            .then(res => res.json())
+            .then(data => {
+              if (!data.erro) {
+                document.getElementById('{{ endereco_form.logradouro.id_for_label }}').value = data.logradouro || '';
+                document.getElementById('{{ endereco_form.bairro.id_for_label }}').value = data.bairro || '';
+                document.getElementById('{{ endereco_form.cidade.id_for_label }}').value = data.localidade || '';
+                document.getElementById('{{ endereco_form.uf.id_for_label }}').value = data.uf || '';
+              }
+            })
+            .catch(() => {});
+        }
+      });
+    }
+  });
+
+  // Máscara de Telefone (bloqueia letras e formata (00) 00000-0000)
+    const telInput = document.getElementById('{{ user_form.telefone.id_for_label }}');
+    if (telInput) {
+      telInput.addEventListener('input', function (e) {
+        let v = e.target.value.replace(/\D/g, '').slice(0, 11);
+        if (v.length > 6) {
+          v = v.replace(/^(\d{2})(\d{5})(\d{0,4}).*/, '($1) $2-$3');
+        } else if (v.length > 2) {
+          v = v.replace(/^(\d{2})(\d{0,5})/, '($1) $2');
+        } else if (v.length > 0) {
+          v = v.replace(/^(\d*)/, '($1');
+        }
+        e.target.value = v;
+      });
+    }
+
+    // Máscara de CEP (bloqueia letras e formata 00000-000)
+    const cepInput = document.getElementById('{{ endereco_form.cep.id_for_label }}');
+    if (cepInput) {
+      cepInput.addEventListener('input', function (e) {
+        let v = e.target.value.replace(/\D/g, '').slice(0, 8);
+        if (v.length > 5) {
+          v = v.replace(/^(\d{5})(\d{1,3})/, '$1-$2');
+        }
+        e.target.value = v;
+      });
+    }
+</script>
+{% endblock %}
+

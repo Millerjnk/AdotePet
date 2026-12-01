@@ -3,16 +3,132 @@
 {% block title %}Catálogo de Pets - AdotePet{% endblock %}
 
 {% block content %}
+<style>
+  .filter-card {
+    border: none;
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.05);
+    padding: 1.35rem 1.5rem;
+  }
+  .filter-card .form-control,
+  .filter-card .form-select {
+    border-radius: 12px;
+    border: 1px solid #dfe3eb;
+    padding: 0.62rem 0.95rem;
+    background-color: #fafbfe;
+    transition: all 0.2s ease;
+  }
+  .filter-card .form-control:focus,
+  .filter-card .form-select:focus {
+    background-color: #ffffff;
+    border-color: #9d65c9;
+    box-shadow: 0 0 0 0.2rem rgba(157, 101, 201, 0.18);
+  }
+  .pet-card {
+    border: none;
+    border-radius: 18px;
+    overflow: hidden;
+    background: #ffffff;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
+  }
+  .pet-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 14px 32px rgba(131, 77, 179, 0.16);
+  }
+  .pet-card-img-box {
+    height: 225px;
+    overflow: hidden;
+    position: relative;
+    background: linear-gradient(135deg, #f3ebfa 0%, #e4effa 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .pet-card-img-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.35s ease;
+  }
+  .pet-card:hover .pet-card-img-box img {
+    transform: scale(1.05);
+  }
+  .pet-card-initial {
+    width: 64px;
+    height: 64px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #9d65c9 0%, #834db3 100%);
+    color: #ffffff;
+    font-size: 1.75rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 16px rgba(157, 101, 201, 0.25);
+    margin-bottom: 0.4rem;
+  }
+  .badge-soft-purple {
+    background-color: #f3e8ff;
+    color: #7e22ce;
+    border: 1px solid #e9d5ff;
+  }
+  .badge-soft-info {
+    background-color: #e0f2fe;
+    color: #0369a1;
+    border: 1px solid #bae6fd;
+  }
+  .btn-pill {
+    border-radius: 50rem;
+    padding: 0.55rem 1.25rem;
+  }
+  .pagination-modern .page-link {
+    border: none;
+    border-radius: 50rem !important;
+    margin: 0 0.25rem;
+    padding: 0.5rem 1.1rem;
+    font-weight: 600;
+    color: #834db3;
+    background: #ffffff;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+  }
+  .pagination-modern .page-link:hover {
+    background-color: #f3e8ff;
+    color: #6b21a8;
+  }
+  .pagination-modern .page-item.disabled .page-link {
+    background-color: rgba(255, 255, 255, 0.7);
+    color: #6c757d;
+  }
+</style>
+
+<!-- Cabeçalho da Página -->
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+  <div>
+    <h3 class="fw-bold text-dark mb-1">Pets Disponíveis para Adoção</h3>
+    <p class="text-muted small mb-0">Encontre um novo companheiro usando os filtros abaixo.</p>
+  </div>
+  {% if query or porte_selecionado or sexo_selecionado %}
+    <a href="{% url 'lista_pets' %}" class="btn btn-light bg-white border-0 shadow-sm btn-sm rounded-pill px-3 fw-semibold text-muted">
+      Limpar filtros
+    </a>
+  {% endif %}
+</div>
+
 <!-- BARRA DE PESQUISA E FILTRAGEM -->
-<div class="card p-3 mb-4 shadow-sm bg-custom-light border-custom">
-  <form method="GET" action="{% url 'lista_pets' %}" class="row g-3">
+<div class="filter-card mb-4">
+  <form method="GET" action="{% url 'lista_pets' %}" class="row g-3 align-items-end">
     <!-- Pesquisa por nome -->
-    <div class="col-md-3">
-      <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Nome do pet...">
+    <div class="col-md-4">
+      <label class="form-label small fw-bold text-muted mb-1">Buscar por nome</label>
+      <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Ex: Luna, Thor...">
     </div>
 
     <!-- Filtro por Porte -->
     <div class="col-md-3">
+      <label class="form-label small fw-bold text-muted mb-1">Porte</label>
       <select name="porte" class="form-select">
         <option value="">Todos os Portes</option>
         <option value="P" {% if porte_selecionado == 'P' %}selected{% endif %}>Pequeno</option>
@@ -23,6 +139,7 @@
 
     <!-- Filtro por Sexo -->
     <div class="col-md-3">
+      <label class="form-label small fw-bold text-muted mb-1">Sexo</label>
       <select name="sexo" class="form-select">
         <option value="">Todos os Sexos</option>
         <option value="M" {% if sexo_selecionado == 'M' %}selected{% endif %}>Macho</option>
@@ -31,57 +148,87 @@
     </div>
 
     <!-- Botão de submissão -->
-    <div class="col-md-3 d-grid">
-      <button type="submit" class="btn btn-custom-primary fw-bold">Filtrar</button>
+    <div class="col-md-2 d-grid">
+      <button type="submit" class="btn btn-custom-primary btn-pill fw-bold shadow-sm">
+        Filtrar
+      </button>
     </div>
   </form>
 </div>
 
 <!-- LISTA DE PETS -->
-<h3 class="mb-3 fw-bold text-dark">Pets Disponíveis para Adoção</h3>
-<div class="row row-cols-1 row-cols-md-3 g-4">
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4 mb-5">
   {% for pet in page_obj %}
     <div class="col">
-      <div class="card h-100 shadow-sm border-0">
-        {% if pet.foto %}
-          <img src="{{ pet.foto.url }}" class="card-img-top" alt="{{ pet.nome }}" style="height: 220px; object-fit: cover;">
-        {% else %}
-          <div class="bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 220px;">
-            <span>Sem Foto</span>
+      <div class="card pet-card h-100">
+        <div class="pet-card-img-box">
+          {% if pet.foto %}
+            <img src="{{ pet.foto.url }}" alt="{{ pet.nome }}">
+          {% else %}
+            <div class="pet-card-initial">{{ pet.nome|slice:":1"|upper }}</div>
+            <span class="small text-muted fw-semibold">Sem foto</span>
+          {% endif %}
+        </div>
+
+        <div class="card-body d-flex flex-column p-4">
+          <div class="mb-2">
+            <h5 class="card-title fw-bold text-dark mb-1">{{ pet.nome }}</h5>
+            <small class="text-muted d-block">{{ pet.raca|default:"Sem Raça Definida (SRD)" }}</small>
           </div>
-        {% endif %}
-        <div class="card-body text-center">
-          <h5 class="card-title fw-bold">{{ pet.nome }}</h5>
-          <p class="card-text text-muted mb-2">
-            <strong>Porte:</strong> {{ pet.get_porte_display|default:pet.porte }} | 
-            <strong>Sexo:</strong> {{ pet.get_sexo_display|default:pet.sexo }}
-          </p>
-          <a href="{% url 'detalhe_pet' pet.pk %}" class="btn btn-custom-primary w-100">Ver Detalhes</a>
+
+          <div class="d-flex flex-wrap gap-2 my-3">
+            <span class="badge rounded-pill badge-soft-purple px-3 py-1 fw-semibold">
+              Porte {{ pet.get_porte_display|default:pet.porte }}
+            </span>
+            <span class="badge rounded-pill badge-soft-info px-3 py-1 fw-semibold">
+              {{ pet.get_sexo_display|default:pet.sexo }}
+            </span>
+          </div>
+
+          <div class="mt-auto pt-2">
+            <a href="{% url 'detalhe_pet' pet.pk %}?next={{ request.get_full_path|urlencode }}" class="btn btn-custom-primary btn-sm btn-pill w-100 fw-bold shadow-sm">
+              Ver Detalhes
+            </a>
+          </div>
         </div>
       </div>
     </div>
   {% empty %}
     <div class="col-12">
-      <div class="alert alert-info text-center">Nenhum pet encontrado com os filtros selecionados.</div>
+      <div class="card border-0 rounded-4 shadow-sm p-5 text-center bg-white">
+        <h5 class="fw-bold text-dark mb-1">Nenhum pet encontrado</h5>
+        <p class="text-muted mb-3">Tente ajustar os filtros de busca para ver outros animais disponíveis.</p>
+        <div>
+          <a href="{% url 'lista_pets' %}" class="btn btn-custom-primary btn-pill fw-semibold">
+            Ver todos os pets
+          </a>
+        </div>
+      </div>
     </div>
   {% endfor %}
 </div>
 
 <!-- PAGINAÇÃO -->
 {% if page_obj.has_other_pages %}
-  <nav class="mt-4">
-    <ul class="pagination justify-content-center">
+  <nav class="mb-5">
+    <ul class="pagination pagination-modern justify-content-center">
       {% if page_obj.has_previous %}
         <li class="page-item">
-          <a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ query }}&porte={{ porte_selecionado }}&sexo={{ sexo_selecionado }}">Anterior</a>
+          <a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ query }}&porte={{ porte_selecionado }}&sexo={{ sexo_selecionado }}">
+            &larr; Anterior
+          </a>
         </li>
       {% endif %}
 
-      <li class="page-item disabled"><span class="page-link">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span></li>
+      <li class="page-item disabled">
+        <span class="page-link">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+      </li>
 
       {% if page_obj.has_next %}
         <li class="page-item">
-          <a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ query }}&porte={{ porte_selecionado }}&sexo={{ sexo_selecionado }}">Próxima</a>
+          <a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ query }}&porte={{ porte_selecionado }}&sexo={{ sexo_selecionado }}">
+            Próxima &rarr;
+          </a>
         </li>
       {% endif %}
     </ul>
