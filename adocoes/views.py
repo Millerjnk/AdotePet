@@ -6,8 +6,9 @@ from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.views.decorators.http import require_POST
 from pets.models import Pet
-from .forms import AplicacaoAdocaoForm, CronogramaVisitaForm, TermoAdocaoForm
+from .forms import AplicacaoAdocaoForm, CronogramaVisitaForm
 from .models import AplicacaoAdocao, CronogramaVisita, TermoAdocao
+from .emails import notificarStatusAdocao, notificarSolicitacao, notificarVisita
 
 @login_required
 def solicitar_adocao(request, pet_pk):
@@ -40,7 +41,7 @@ def solicitar_adocao(request, pet_pk):
             if pet.status == 'D':
                 pet.status = 'A'
                 pet.save()
-
+            notificarSolicitacao(aplicacao)
             messages.success(request, 'Solicitação de adoção enviada com sucesso!')
             return redirect('minhas_adocoes')
 
@@ -72,6 +73,7 @@ def agendar_visita(request, aplicacao_pk):
             visita = form.save(commit= False)
             visita.aplicacao = aplicacao
             visita.save()
+            notificarVisita(visita)
             messages.success(request, 'Visita agendada com sucesso!')
             return redirect('minhas_adocoes')
     else:
@@ -97,6 +99,8 @@ def atualizar_status_aplicacao(request, aplicacao_pk, novo_status):
         raise PermissionDenied()
     if novo_status in ['A', 'R'] and not eh_responsavel:
         raise PermissionDenied()
+    
+    outras_rejeitadas = []
 
     with transaction.atomic():
         aplicacao.status = novo_status
@@ -105,6 +109,16 @@ def atualizar_status_aplicacao(request, aplicacao_pk, novo_status):
         if novo_status == "A":
             pet.status = 'C'
             pet.save()
+
+            outras_pendentes = list(
+                AplicacaoAdocao.objects.filter(pet=pet, status='P')
+                .exclude(pk=aplicacao.pk)
+                .select_related('adotante', 'pet')
+            )
+
+            for outra in outras_pendentes:
+                outra.status = 'R'
+                outras_rejeitadas.append(outra)
 
             AplicacaoAdocao.objects.filter(pet= pet, status='P').exclude(pk=aplicacao.pk).update(status='R')
 
@@ -126,6 +140,11 @@ def atualizar_status_aplicacao(request, aplicacao_pk, novo_status):
                 pet.save()
             messages.info(request, 'Status da solicitação atualizado.')
 
+    if novo_status in ['A', 'R']:
+        notificarStatusAdocao(aplicacao)
+        for outra in outras_rejeitadas:
+            notificarStatusAdocao(outra)
+
     return redirect('minhas_adocoes')
 
 
@@ -133,7 +152,7 @@ def atualizar_status_aplicacao(request, aplicacao_pk, novo_status):
 def ver_termo_adocao(request, aplicacao_pk):
     aplicacao =  get_object_or_404(AplicacaoAdocao.objects.select_related('pet', 'adotante', 'pet__responsavel'), pk=aplicacao_pk, status= 'A')
 
-    if(request.user != aplicacao.adotante and request.user != aplicacao.pet.responsavel and not request.user.is_staff()):
+    if(request.user != aplicacao.adotante and request.user != aplicacao.pet.responsavel and not request.user.is_staff):
         raise PermissionDenied('Você não tem permissão para visualizar este termo.')
     termo, _ = TermoAdocao.objects.get_or_create(
         aplicacao = aplicacao, 
