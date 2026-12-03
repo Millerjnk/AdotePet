@@ -1,0 +1,179 @@
+<div id="registros-medicos" class="mt-4 pt-3 border-top">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h5 class="fw-bold text-dark mb-0">Histórico / Registros Médicos</h5>
+      <small class="text-muted">Adicione vacinas, consultas, exames ou procedimentos realizados.</small>
+    </div>
+    <button type="button" id="add-registro-btn" class="btn btn-sm btn-custom-primary btn-pill fw-semibold shadow-sm">
+      + Adicionar Registro
+    </button>
+  </div>
+
+  {{ formset.management_form }}
+  {% if formset.non_form_errors %}
+    <div class="alert alert-danger small">{{ formset.non_form_errors }}</div>
+  {% endif %}
+
+  <div id="registros-container" class="d-flex flex-column gap-3">
+    {% for r_form in formset %}
+      <div class="registro-item border rounded-4 p-3 bg-light position-relative">
+        {{ r_form.id }}
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="badge bg-white text-dark border rounded-pill px-3 py-1 fw-semibold">
+            Registro Médico #{{ forloop.counter }}
+          </span>
+          {% if formset.can_delete %}
+            <div class="form-check form-check-inline mb-0">
+              {{ r_form.DELETE }}
+              <label class="form-check-label text-danger small fw-semibold" for="{{ r_form.DELETE.id_for_label }}">
+                Remover este registro
+              </label>
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="row g-2">
+          <div class="col-md-6">
+            <label class="form-label small fw-bold text-muted mb-1">Tipo *</label>
+            {{ r_form.tipo }}
+            {% if r_form.tipo.errors %}<div class="text-danger small">{{ r_form.tipo.errors }}</div>{% endif %}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold text-muted mb-1">Data *</label>
+            {{ r_form.data }}
+            {% if r_form.data.errors %}<div class="text-danger small">{{ r_form.data.errors }}</div>{% endif %}
+          </div>
+
+          <div class="col-12 campo-outro-wrapper {% if r_form.tipo.value != 'Outro' %}d-none{% endif %}">
+            <label class="form-label small fw-bold text-muted mb-1">Especifique o tipo *</label>
+            {{ r_form.descricao_outro }}
+            {% if r_form.descricao_outro.errors %}<div class="text-danger small">{{ r_form.descricao_outro.errors }}</div>{% endif %}
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label small fw-bold text-muted mb-1">Veterinário</label>
+            {{ r_form.veterinario }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold text-muted mb-1">Clínica</label>
+            {{ r_form.clinica }}
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-bold text-muted mb-1">Descrição *</label>
+            {{ r_form.descricao }}
+            {% if r_form.descricao.errors %}<div class="text-danger small">{{ r_form.descricao.errors }}</div>{% endif %}
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <p id="empty-registros-msg" class="text-muted small fst-italic text-center py-3 mb-0 {% if formset|length > 0 %}d-none{% endif %}">
+    Nenhum registro médico adicionado. Clique em "+ Adicionar Registro" caso deseje incluir.
+  </p>
+
+  <!-- Template oculto clonado pelo JS ao clicar em + Adicionar Registro -->
+  <template id="empty-registro-template">
+    <div class="registro-item border rounded-4 p-3 bg-light position-relative">
+      {{ formset.empty_form.id }}
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="badge bg-white text-dark border rounded-pill px-3 py-1 fw-semibold">
+          Novo Registro Médico
+        </span>
+        <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-2 py-0 remove-new-registro">
+          Remover
+        </button>
+      </div>
+
+      <div class="row g-2">
+        <div class="col-md-6">
+          <label class="form-label small fw-bold text-muted mb-1">Tipo *</label>
+          {{ formset.empty_form.tipo }}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-bold text-muted mb-1">Data *</label>
+          {{ formset.empty_form.data }}
+        </div>
+
+        <div class="col-12 campo-outro-wrapper d-none">
+          <label class="form-label small fw-bold text-muted mb-1">Especifique o tipo *</label>
+          {{ formset.empty_form.descricao_outro }}
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label small fw-bold text-muted mb-1">Veterinário</label>
+          {{ formset.empty_form.veterinario }}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-bold text-muted mb-1">Clínica</label>
+          {{ formset.empty_form.clinica }}
+        </div>
+        <div class="col-12">
+          <label class="form-label small fw-bold text-muted mb-1">Descrição *</label>
+          {{ formset.empty_form.descricao }}
+        </div>
+      </div>
+    </div>
+  </template>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const addBtn = document.getElementById('add-registro-btn');
+    const container = document.getElementById('registros-container');
+    const template = document.getElementById('empty-registro-template');
+    const totalFormsInput = document.getElementById('id_registros-TOTAL_FORMS');
+    const emptyMsg = document.getElementById('empty-registros-msg');
+
+    function atualizarVisibilidadeOutro(selectEl) {
+      const card = selectEl.closest('.registro-item');
+      if (!card) return;
+      const outroWrapper = card.querySelector('.campo-outro-wrapper');
+      const outroInput = outroWrapper ? outroWrapper.querySelector('input') : null;
+      if (!outroWrapper) return;
+
+      if (selectEl.value === 'Outro') {
+        outroWrapper.classList.remove('d-none');
+      } else {
+        outroWrapper.classList.add('d-none');
+        if (outroInput) outroInput.value = '';
+      }
+    }
+
+    if (container) {
+      // Inicializa estado dos itens já existentes na tela
+      container.querySelectorAll('select[name$="-tipo"]').forEach(atualizarVisibilidadeOutro);
+
+      // Detecta mudança em qualquer select de Tipo (existentes ou adicionados via JS)
+      container.addEventListener('change', function (e) {
+        if (e.target.matches('select[name$="-tipo"]')) {
+          atualizarVisibilidadeOutro(e.target);
+        }
+      });
+    }
+
+    if (addBtn && container && template && totalFormsInput) {
+      addBtn.addEventListener('click', function () {
+        const formIdx = parseInt(totalFormsInput.value, 10);
+        const newHtml = template.innerHTML.replace(/__prefix__/g, formIdx);
+        const wrapper = document.createElement('div');
+        wrapper.innerHTML = newHtml.trim();
+        const newCard = wrapper.firstElementChild;
+
+        container.appendChild(newCard);
+        totalFormsInput.value = formIdx + 1;
+        if (emptyMsg) emptyMsg.classList.add('d-none');
+
+        const removeBtn = newCard.querySelector('.remove-new-registro');
+        if (removeBtn) {
+          removeBtn.addEventListener('click', function () {
+            newCard.remove();
+            if (container.children.length === 0 && emptyMsg) {
+              emptyMsg.classList.remove('d-none');
+            }
+          });
+        }
+      });
+    }
+  });
+</script>

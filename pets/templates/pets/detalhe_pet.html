@@ -129,10 +129,21 @@
 </style>
 
 <!-- Barra Superior de Navegação -->
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
   <a href="{{ request.GET.next|default:'' }}{% if not request.GET.next %}{% url 'lista_pets' %}{% endif %}" class="btn btn-light bg-white border-0 shadow-sm btn-pill fw-semibold text-dark">
     &larr; Voltar para o Catálogo
   </a>
+
+  {% if pode_gerenciar %}
+    <div class="d-flex gap-2">
+      <a href="{% url 'editar_pet' pet.pk %}" class="btn btn-custom-primary btn-pill fw-semibold shadow-sm">
+        Editar Pet
+      </a>
+      <a href="{% url 'remover_pet' pet.pk %}" class="btn btn-outline-danger bg-white btn-pill fw-semibold shadow-sm">
+        Excluir
+      </a>
+    </div>
+  {% endif %}
 </div>
 
 <!-- Card Principal do Pet -->
@@ -230,18 +241,26 @@
 
 <!-- Histórico / Registros Médicos -->
 <div class="section-card mb-5">
-  <div class="section-header-clean">
-    <h5 class="mb-0 fw-bold text-dark">Histórico / Registros Médicos</h5>
-    <small class="text-muted">Vacinas, consultas, cirurgias e acompanhamento veterinário</small>
+  <div class="section-header-clean d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div>
+      <h5 class="mb-0 fw-bold text-dark">Histórico / Registros Médicos</h5>
+      <small class="text-muted">Vacinas, consultas, cirurgias e acompanhamento veterinário</small>
+    </div>
+    {% if pode_gerenciar %}
+      <a href="{% url 'editar_pet' pet.pk %}#registros-medicos" class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-semibold">
+        + Gerenciar Registros
+      </a>
+    {% endif %}
   </div>
 
   <div class="table-responsive">
     <table class="table table-modern mb-0">
       <thead>
         <tr>
-          <th style="width: 18%;">Data</th>
-          <th style="width: 20%;">Tipo</th>
-          <th style="width: 62%;">Descrição</th>
+          <th style="width: 15%;">Data</th>
+          <th style="width: 18%;">Tipo</th>
+          <th style="width: 42%;">Descrição</th>
+          <th style="width: 25%;">Veterinário / Clínica</th>
         </tr>
       </thead>
       <tbody>
@@ -252,20 +271,28 @@
             </td>
             <td>
               <span class="badge rounded-pill px-3 py-2 fw-semibold
-                {% if reg.get_tipo_display == 'Vacina' %}badge-soft-success
-                {% elif reg.get_tipo_display == 'Consulta' %}badge-soft-info
-                {% elif reg.get_tipo_display == 'Cirurgia' %}badge-soft-danger
+                {% if reg.tipo == 'Vacina' %}badge-soft-success
+                {% elif reg.tipo == 'Consulta' or reg.tipo == 'Exame' %}badge-soft-info
+                {% elif reg.tipo == 'Cirurgia' or reg.tipo == 'Castração' %}badge-soft-danger
                 {% else %}badge-soft-secondary{% endif %}">
-                {{ reg.get_tipo_display }}
+                {{ reg.get_tipo_display }}{% if reg.tipo == 'Outro' and reg.descricao_outro %} ({{ reg.descricao_outro }}){% endif %}
               </span>
             </td>
             <td class="text-secondary">
               {{ reg.descricao }}
             </td>
+            <td class="small text-muted">
+              {% if reg.veterinario or reg.clinica %}
+                {% if reg.veterinario %}<strong class="text-dark d-block">{{ reg.veterinario }}</strong>{% endif %}
+                {% if reg.clinica %}<span>{{ reg.clinica }}</span>{% endif %}
+              {% else %}
+                <span>—</span>
+              {% endif %}
+            </td>
           </tr>
         {% empty %}
           <tr>
-            <td colspan="3" class="text-center py-5 text-muted">
+            <td colspan="4" class="text-center py-5 text-muted">
               Nenhum registro médico cadastrado para {{ pet.nome }} até o momento.
             </td>
           </tr>
