@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nova Senha | AdotePet</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0; font-family: 'Segoe UI', Arial, sans-serif; min-height: 100vh;
+            display: flex; justify-content: center; align-items: center; padding: 20px;
+            background: #f5f0fb;
+        }
+        .card {
+            background: #feffff; width: 100%; max-width: 420px; padding: 36px 32px;
+            border-radius: 16px; box-shadow: 0 8px 24px rgba(52, 49, 58, 0.12);
+        }
+        h1 { text-align: center; color: #8050b5; margin: 0 0 8px; font-size: 24px; }
+        p { text-align: center; color: #5c5766; font-size: 14px; margin-bottom: 20px; }
+        label { display: block; margin: 14px 0 6px; color: #34313a; font-weight: 600; font-size: 14px; }
+        input {
+            width: 100%; padding: 12px; border: 1px solid #d5c8e8;
+            border-radius: 8px; font-size: 15px;
+        }
+        input:focus { outline: none; border-color: #a374dd; }
+        button {
+            width: 100%; padding: 12px; margin-top: 22px; background: #a374dd;
+            color: #feffff; border: none; border-radius: 8px; cursor: pointer;
+            font-size: 15px; font-weight: 600;
+        }
+        button:hover { background: #8f5ec4; }
+        .erro { color: #b42318; font-size: 13px; margin-top: 6px; }
+    </style>
+</head>
+<body>
+    <main class="card">
+        {% if validlink %}
+            <h1>Criar nova senha</h1>
+            <p>Digite e confirme sua nova senha abaixo.</p>
+            <form method="post" novalidate>
+                {% csrf_token %}
+                <label for="id_new_password1">Nova senha</label>
+                <input type="password" name="new_password1" id="id_new_password1" required>
+                {% for error in form.new_password1.errors %}
+                    <div class="erro">{{ error }}</div>
+                {% endfor %}
+
+                <label for="id_new_password2">Confirme a nova senha</label>
+                <input type="password" name="new_password2" id="id_new_password2" required>
+                {% for error in form.new_password2.errors %}
+                    <div class="erro">{{ error }}</div>
+                {% endfor %}
+
+                <button type="submit">Salvar nova senha</button>
+            </form>
+        {% else %}
+            <h1>Link inválido ou expirado</h1>
+            <p>Este link de redefinição já foi utilizado ou expirou. Solicite um novo link na tela de login.</p>
+        {% endif %}
+    </main>
+</body>
+</html>
