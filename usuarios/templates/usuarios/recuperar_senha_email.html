@@ -1,0 +1,12 @@
+Olá!
+
+Recebemos uma solicitação para redefinir a senha da sua conta no AdotePet associada ao e-mail {{ email }}.
+
+Acesse o link abaixo para escolher uma nova senha:
+{{ protocol }}://{{ domain }}{% url 'password_reset_confirm' uidb64=uid token=token %}
+
+Seu nome de usuário, caso tenha esquecido: {{ user.get_username }}
+
+Se você não solicitou essa alteração, ignore este e-mail. Sua senha permanecerá a mesma.
+
+Equipe AdotePet
