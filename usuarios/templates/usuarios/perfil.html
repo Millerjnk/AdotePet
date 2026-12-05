@@ -162,7 +162,7 @@
 
                 {% if usuario.tipo_usuario == 'A' %}
                     <span class="badge bg-success">Adotante</span>
-                {% elif usuario.tipo_usuario == 'R' %}
+                {% elif usuario.tipo_usuario == 'R' or usuario.is_staff %}
                     <span class="badge bg-info">Responsável</span>
                 {% endif %}
             </div>
@@ -171,7 +171,7 @@
 
 
         <!-- Gerenciamento dos pets: somente para responsáveis -->
-        {% if usuario.tipo_usuario == 'R' %}
+        {% if usuario.tipo_usuario == 'R' or usuario.is_staff %}
 
             <h3 class="secao-titulo">Gerenciar meus pets</h3>
 

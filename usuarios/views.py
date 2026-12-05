@@ -71,7 +71,7 @@ def perfil(request):
 
     meus_pets = Pet.objects.none()
 
-    if usuario.tipo_usuario == 'R':
+    if usuario.tipo_usuario == 'R' or usuario.is_staff:
         meus_pets = Pet.objects.filter(responsavel=usuario).select_related('raca', 'raca__especie')
 
 
