@@ -19,7 +19,11 @@ def lista_pets(request):
     porte = request.GET.get('porte', '')
     sexo = request.GET.get('sexo', '')
 
-    pets = Pet.objects.all().order_by('-id')
+    pets = (
+        Pet.objects.filter(status='D')
+        .select_related('raca', 'raca__especie')
+        .order_by('-id')
+    ) 
 
     if query:
         pets = pets.filter(nome__icontains=query)

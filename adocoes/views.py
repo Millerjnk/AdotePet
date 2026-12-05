@@ -22,6 +22,10 @@ def solicitar_adocao(request, pet_pk):
         messages.warning(request, ('Este pet já foi adotado.'))
         return redirect('detalhe_pet', pk= pet.pk)
 
+    if pet.status != 'D':
+        messages.warning(request, ('Este pet já está com um processo de adoção em andamento.'))
+        return redirect('detalhe_pet', pk= pet.pk)
+
     aplicacao_existente = AplicacaoAdocao.objects.filter(pet=pet, adotante= request.user).first()
 
     if aplicacao_existente:
