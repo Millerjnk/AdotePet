@@ -4,6 +4,32 @@
 
 {% block content %}
 <style>
+  .local-card {
+    border: 1.5px solid #dfe3eb;
+    border-radius: 12px;
+    padding: 0.9rem 1.1rem;
+    background-color: #fafbfe;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .local-card:hover {
+    border-color: #c49ee6;
+    background-color: #f8f5fc;
+  }
+  .local-card:has(input:checked) {
+    border-color: #9d65c9;
+    background-color: #f5effb;
+    box-shadow: 0 0 0 0.15rem rgba(157, 101, 201, 0.14);
+  }
+  .local-card-text {
+    font-size: 0.9rem;
+    line-height: 1.45;
+    color: #374151;
+  }
+  .local-card-text::first-line {
+    font-weight: 700;
+    color: #1f2937;
+  }
   .form-card {
     border: none;
     border-radius: 18px;
@@ -114,9 +140,26 @@
           </div>
 
           <div class="mb-3">
-            <label for="{{ form.local.id_for_label }}" class="form-label-modern">Local do Encontro</label>
-            {{ form.local }}
-            {% if form.local.errors %}<div class="text-danger small mt-1">{{ form.local.errors }}</div>{% endif %}
+            <label class="form-label-modern d-block">Local do Encontro</label>
+
+            {% if form.opcao_local.field.choices %}
+              <div class="d-flex flex-column gap-2">
+                {% for radio in form.opcao_local %}
+                  <label class="local-card d-flex align-items-start gap-3 mb-0">
+                    <div class="pt-1">{{ radio.tag }}</div>
+                    <div class="local-card-text">{{ radio.choice_label|linebreaksbr }}</div>
+                  </label>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="alert alert-warning small mb-0">
+                Nenhum endereço cadastrado para o responsável ou adotante.
+              </div>
+            {% endif %}
+
+            {% if form.opcao_local.errors %}
+              <div class="text-danger small mt-1">{{ form.opcao_local.errors }}</div>
+            {% endif %}
           </div>
 
           <div class="mb-4">

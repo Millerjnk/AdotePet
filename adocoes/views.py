@@ -66,22 +66,25 @@ def minhas_adocoes(request):
 
 @login_required
 def agendar_visita(request, aplicacao_pk):
-    aplicacao = get_object_or_404(AplicacaoAdocao, pk=aplicacao_pk)
+    aplicacao = get_object_or_404(
+        AplicacaoAdocao.objects.select_related('pet__responsavel__endereco', 'adotante__endereco'),
+        pk=aplicacao_pk,
+    )
 
     if aplicacao.pet.responsavel != request.user and not request.user.is_staff:
         raise PermissionDenied('Apenas o responsável pelo pet pode agendar visitas.')
 
     if request.method == 'POST':
-        form = CronogramaVisitaForm(request.POST)
+        form = CronogramaVisitaForm(request.POST, aplicacao=aplicacao)
         if form.is_valid():
-            visita = form.save(commit= False)
+            visita = form.save(commit=False)
             visita.aplicacao = aplicacao
             visita.save()
             notificarVisita(visita)
             messages.success(request, 'Visita agendada com sucesso!')
             return redirect('minhas_adocoes')
     else:
-        form = CronogramaVisitaForm()
+        form = CronogramaVisitaForm(aplicacao=aplicacao)
 
     return render(request, 'adocoes/agendar_visita.html', {'form': form, 'aplicacao': aplicacao})
 
