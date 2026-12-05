@@ -40,12 +40,12 @@
     [data-tema="escuro"] {
       --cor-principal: #a374dd;
       --cor-principal-escura: #834db3;
-      --cor-fundo-suave: #1e1b29;
-      --bg-card: #1e1b29;
-      --bg-card-secundario: #272336;
+      --cor-fundo-suave: #221e30;
+      --bg-card: #221e30;
+      --bg-card-secundario: #2d2840;
       --texto-principal: #f3f0fa;
-      --texto-secundario: #b5aec7;
-      --borda-suave: #352f47;
+      --texto-secundario: #b8b1c9;
+      --borda-suave: #3d3654;
     }
 
     html {
@@ -66,11 +66,11 @@
     }
 
     [data-tema="escuro"] body {
-      background-color: #13111a;
+      background-color: #0d0b12;
       background-image:
-        radial-gradient(at 15% 15%, rgba(157, 101, 201, 0.16) 0px, transparent 50%),
-        radial-gradient(at 85% 85%, rgba(99, 102, 241, 0.12) 0px, transparent 55%),
-        linear-gradient(135deg, #13111a 0%, #191624 52%, #14121d 100%);
+        radial-gradient(at 15% 15%, rgba(157, 101, 201, 0.12) 0px, transparent 50%),
+        radial-gradient(at 85% 85%, rgba(99, 102, 241, 0.08) 0px, transparent 55%),
+        linear-gradient(135deg, #0d0b12 0%, #13101c 52%, #0e0c14 100%);
       color: var(--texto-principal);
     }
 
@@ -183,7 +183,7 @@
        ADAPTAÇÕES GLOBAIS PARA O MODO ESCURO (base, lista_pets, detalhe_pet, perfil)
        ===================================================================== */
 
-    /* Cartões principais */
+    /* Cartões principais e cabeçalhos de página */
     [data-tema="escuro"] .bg-white,
     [data-tema="escuro"] .card,
     [data-tema="escuro"] .pet-detail-card,
@@ -191,33 +191,94 @@
     [data-tema="escuro"] .section-header-clean,
     [data-tema="escuro"] .filter-card,
     [data-tema="escuro"] .pet-card,
-    [data-tema="escuro"] .perfil-card {
+    [data-tema="escuro"] .perfil-card,
+    [data-tema="escuro"] .form-card,
+    [data-tema="escuro"] .visita-card,
+    [data-tema="escuro"] .page-header-box {
       background-color: var(--bg-card) !important;
       color: var(--texto-principal) !important;
-      border-color: var(--borda-suave) !important;
+      border: 1px solid var(--borda-suave) !important;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5) !important;
+    }
+    [data-tema="escuro"] .section-header-clean {
+      border-top: none !important;
+      border-left: none !important;
+      border-right: none !important;
+      box-shadow: none !important;
     }
 
-    /* Cartões internos e blocos de informação */
+    /* Cartões internos, caixas de resumo, locais e opções selecionáveis */
     [data-tema="escuro"] .attr-box,
     [data-tema="escuro"] .bg-light,
-    [data-tema="escuro"] .info-item {
+    [data-tema="escuro"] .info-item,
+    [data-tema="escuro"] .context-box,
+    [data-tema="escuro"] .pet-summary-box,
+    [data-tema="escuro"] .local-box,
+    [data-tema="escuro"] .motivacao-box,
+    [data-tema="escuro"] .switch-card,
+    [data-tema="escuro"] .photo-upload-box,
+    [data-tema="escuro"] .local-card,
+    [data-tema="escuro"] .role-option {
+      background: var(--bg-card-secundario) !important;
       background-color: var(--bg-card-secundario) !important;
       border-color: var(--borda-suave) !important;
       color: var(--texto-principal) !important;
+    }
+
+    /* Estado ativo / selecionado nos cartões de escolha (Visita e Cadastro) */
+    [data-tema="escuro"] .local-card:hover,
+    [data-tema="escuro"] .role-option:hover {
+      border-color: #9d65c9 !important;
+      background-color: #2f2842 !important;
+    }
+
+    [data-tema="escuro"] .local-card:has(input:checked),
+    [data-tema="escuro"] .role-option.active {
+      border-color: #a374dd !important;
+      background-color: #34294d !important;
+      box-shadow: 0 0 0 0.15rem rgba(163, 116, 221, 0.25) !important;
+    }
+
+    [data-tema="escuro"] .local-card-text,
+    [data-tema="escuro"] .local-card-text::first-line {
+      color: var(--texto-principal) !important;
+    }
+
+    /* Tags pequenas, pílulas de data/hora e avatares sem foto */
+    [data-tema="escuro"] .perfil-tag {
+      background-color: #312b45 !important;
+      color: #d8c8f5 !important;
+      border: 1px solid var(--borda-suave) !important;
+    }
+
+    [data-tema="escuro"] .datetime-pill {
+      background-color: #32274a !important;
+      color: #d8b4fe !important;
+    }
+
+    [data-tema="escuro"] .pet-avatar,
+    [data-tema="escuro"] .pet-avatar-md,
+    [data-tema="escuro"] .pet-avatar-lg,
+    [data-tema="escuro"] .photo-preview-thumb {
+      background-color: #32274a !important;
+      color: #d8b4fe !important;
     }
 
     /* Títulos e textos principais */
     [data-tema="escuro"] .text-dark,
     [data-tema="escuro"] .attr-value,
     [data-tema="escuro"] .perfil-titulo,
-    [data-tema="escuro"] .info-valor {
+    [data-tema="escuro"] .info-valor,
+    [data-tema="escuro"] .form-label-modern {
       color: var(--texto-principal) !important;
     }
 
     /* Títulos de seção em roxo claro para contraste no escuro */
     [data-tema="escuro"] .secao-titulo,
-    [data-tema="escuro"] .info-item h5 {
+    [data-tema="escuro"] .info-item h5,
+    [data-tema="escuro"] .section-divider-title {
       color: #c8a6f5 !important;
+      border-bottom-color: var(--borda-suave) !important;
     }
 
     /* Subtítulos e rótulos secundários */
@@ -239,7 +300,8 @@
     }
 
     /* Divisores horizontais */
-    [data-tema="escuro"] .perfil-divisor {
+    [data-tema="escuro"] .perfil-divisor,
+    [data-tema="escuro"] hr {
       border-color: var(--borda-suave) !important;
     }
 
@@ -259,7 +321,7 @@
       color: var(--texto-secundario) !important;
     }
 
-    /* Tabelas (detalhe_pet.html e listas) */
+    /* Tabelas e Menus Dropdown */
     [data-tema="escuro"] .table-modern thead th {
       background-color: var(--bg-card-secundario) !important;
       color: var(--texto-secundario) !important;
@@ -276,6 +338,15 @@
       background-color: rgba(163, 116, 221, 0.08) !important;
     }
 
+    [data-tema="escuro"] .dropdown-menu-clean {
+      background-color: var(--bg-card-secundario) !important;
+      border: 1px solid var(--borda-suave) !important;
+    }
+
+    [data-tema="escuro"] .dropdown-menu-clean .dropdown-item:hover {
+      background-color: rgba(163, 116, 221, 0.16) !important;
+    }
+
     /* Campos de formulário */
     [data-tema="escuro"] .form-control,
     [data-tema="escuro"] .form-select {
@@ -288,6 +359,33 @@
     [data-tema="escuro"] .form-select:focus {
       border-color: var(--cor-principal) !important;
       box-shadow: 0 0 0 0.2rem rgba(163, 116, 221, 0.25) !important;
+    }
+
+    /* Ajuste para badges suaves no escuro */
+    [data-tema="escuro"] .badge-soft-warning {
+      background-color: rgba(245, 158, 11, 0.16) !important;
+      color: #fcd34d !important;
+      border-color: rgba(245, 158, 11, 0.35) !important;
+    }
+    [data-tema="escuro"] .badge-soft-success {
+      background-color: rgba(16, 185, 129, 0.16) !important;
+      color: #6ee7b7 !important;
+      border-color: rgba(16, 185, 129, 0.35) !important;
+    }
+    [data-tema="escuro"] .badge-soft-danger {
+      background-color: rgba(239, 68, 68, 0.16) !important;
+      color: #fca5a5 !important;
+      border-color: rgba(239, 68, 68, 0.35) !important;
+    }
+    [data-tema="escuro"] .badge-soft-info {
+      background-color: rgba(6, 182, 212, 0.16) !important;
+      color: #67e8f9 !important;
+      border-color: rgba(6, 182, 212, 0.35) !important;
+    }
+    [data-tema="escuro"] .badge-soft-secondary {
+      background-color: rgba(156, 163, 175, 0.16) !important;
+      color: #d1d5db !important;
+      border-color: rgba(156, 163, 175, 0.35) !important;
     }
   </style>
   {% block extra_css %}{% endblock %}
