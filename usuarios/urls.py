@@ -17,6 +17,7 @@ urlpatterns = [
         auth_views.PasswordResetView.as_view(
             template_name='usuarios/recuperar_senha.html',
             email_template_name='usuarios/recuperar_senha_email.html',
+            html_email_template_name='usuarios/recuperar_senha_email.html',
             subject_template_name='usuarios/recuperar_senha_assunto.txt',
             success_url=reverse_lazy('password_reset_done'),
         ),
