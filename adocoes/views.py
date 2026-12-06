@@ -8,7 +8,7 @@ from django.views.decorators.http import require_POST
 from pets.models import Pet
 from .forms import AplicacaoAdocaoForm, CronogramaVisitaForm
 from .models import AplicacaoAdocao, CronogramaVisita, TermoAdocao
-from .emails import notificarStatusAdocao, notificarSolicitacao, notificarVisita
+from .emails import notificarStatusAdocao, notificarSolicitacao, notificarVisita, notificarCancelamento
 
 @login_required
 def solicitar_adocao(request, pet_pk):
@@ -160,7 +160,8 @@ def atualizar_status_aplicacao(request, aplicacao_pk, novo_status):
         notificarStatusAdocao(aplicacao)
         for outra in outras_rejeitadas:
             notificarStatusAdocao(outra)
-
+    elif novo_status == 'C' and eh_adotante:
+        notificarCancelamento(aplicacao)
     return redirect('minhas_adocoes')
 
 
@@ -180,3 +181,19 @@ def ver_termo_adocao(request, aplicacao_pk):
     )
 
     return render(request, 'adocoes/termo_adocao.html', {'termo': termo, 'aplicacao': aplicacao})
+
+@login_required
+@require_POST
+def excluir_aplicacao(request, aplicacao_pk):
+    aplicacao = get_object_or_404(AplicacaoAdocao, pk=aplicacao_pk, adotante=request.user)
+
+    if aplicacao.status not in ['C', 'R']:
+        messages.warning(request, 'Apenas solicitações canceladas ou rejeitadas podem ser removidas do histórico.')
+        return redirect('minhas_adocoes')
+
+    with transaction.atomic():
+        aplicacao.visitas.all().delete()
+        aplicacao.delete()
+
+    messages.success(request, 'Solicitação removida do seu histórico')
+    return redirect('minhas_adocoes')

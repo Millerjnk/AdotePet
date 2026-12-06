@@ -346,3 +346,38 @@ def notificarStatusAdocao(aplicacao):
             badge_cor='#b91c1c',
         )
         enviar_email_seguro(assunto, mensagem_texto, mensagem_html, adotante.email)
+
+def notificarCancelamento(aplicacao):
+    pet = aplicacao.pet
+    responsavel = pet.responsavel
+    adotante = aplicacao.adotante
+    nome_resp = responsavel.get_full_name() or responsavel.username
+    nome_adot = adotante.get_full_name() or adotante.username
+
+    assunto = f'[AdotePet] Solicitação de adoção cancelada para {pet.nome}'
+
+    mensagem_texto = (
+        f'Olá, {nome_resp}.\n\n'
+        f'Informamos que {nome_adot} cancelou a solicitação de adoção para o pet {pet.nome}.\n\n'
+        f'O status de {pet.nome} voltou automaticamente para "Disponível" no catálogo do AdotePet.\n\n'
+        f'Equipe AdotePet'
+    )
+
+    conteudo_html = f"""
+      <p style="margin: 0 0 12px 0;">Olá, <strong>{escape(nome_resp)}</strong>. Informamos que <strong>{escape(nome_adot)}</strong> cancelou a solicitação de adoção para o pet <strong style="color: #834db3;">{escape(pet.nome)}</strong>.</p>
+
+      <div style="background-color: #f8f9fb; border: 1px solid #e5e7eb; border-radius: 10px; padding: 12px 16px; margin: 12px 0; font-size: 13px; color: #374151;">
+        Caso não existam outras solicitações ativas, o pet <strong>{escape(pet.nome)}</strong> voltou automaticamente para o status <strong>Disponível</strong> no catálogo do AdotePet.
+      </div>
+    """
+
+    mensagem_html = montar_layout_html(
+        titulo=f'Solicitação cancelada para {pet.nome}',
+        subtitulo='O interessado desistiu do pedido de adoção.',
+        conteudo_html=conteudo_html,
+        badge_texto='Pedido Cancelado',
+        badge_bg='#fef2f2',
+        badge_cor='#b91c1c',
+    )
+
+    enviar_email_seguro(assunto, mensagem_texto, mensagem_html, responsavel.email)
