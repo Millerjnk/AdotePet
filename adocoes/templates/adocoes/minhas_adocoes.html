@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-
+{% load humanize %}
 {% block title %}Gerenciamento de Adoções - AdotePet{% endblock %}
 
 {% block content %}
@@ -149,7 +149,7 @@
         <small class="opacity-75">Pedidos de adoção para os pets cadastrados por você</small>
       </div>
       <span class="badge bg-white text-dark rounded-pill px-3 py-2 fw-semibold">
-        {{ solicitacoes_recebidas|length }} pedido{{ solicitacoes_recebidas|length|pluralize }}
+        {{ solicitacoes_recebidas|length|apnumber }} pedido{{ solicitacoes_recebidas|length|pluralize }}
       </span>
     </div>
 
@@ -199,7 +199,7 @@
                 <div class="motivacao-box">
                   {{ app.motivacao }}
                   <div class="text-muted mt-1" style="font-size: 0.74rem;">
-                    Solicitado em {{ app.data_solicitacao|date:"d/m/Y" }}
+                    Solicitado {{ app.data_solicitacao|naturalday }}
                   </div>
                 </div>
               </td>
@@ -314,7 +314,7 @@
               {{ app.pet.responsavel.get_full_name|default:app.pet.responsavel.username }}
             </td>
             <td class="text-muted small fw-medium">
-              {{ app.data_solicitacao|date:"d/m/Y" }}
+              {{ app.data_solicitacao|naturalday|capfirst }}
             </td>
             <td class="text-center">
               <span class="badge rounded-pill px-3 py-2 fw-semibold

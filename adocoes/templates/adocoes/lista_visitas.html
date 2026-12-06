@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-
+{% load humanize %}
 {% block title %}Cronograma de Visitas - AdotePet{% endblock %}
 
 {% block content %}
@@ -129,7 +129,7 @@
             <!-- Data e Horário -->
             <div class="mb-3">
               <span class="datetime-pill">
-                {{ visita.data|date:"d/m/Y" }} &bull; {{ visita.horario|time:"H:i" }}
+                {{ visita.data|naturalday|capfirst }} ({{ visita.data|date:"d/m/Y" }}) &bull; {{ visita.horario|time:"H:i" }}
               </span>
             </div>
 

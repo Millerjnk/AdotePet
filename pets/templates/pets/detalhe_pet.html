@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-
+{% load humanize %}
 {% block title %}{{ pet.nome }} - AdotePet{% endblock %}
 
 {% block content %}
@@ -182,6 +182,7 @@
       <p class="text-muted mb-4">{{ pet.raca|default:"Sem Raça Definida (SRD)" }}</p>
 
       <!-- Grid de Características -->
+      <!-- Grid de Características -->
       <div class="row g-3 mb-4">
         <div class="col-6 col-sm-4">
           <div class="attr-box">
@@ -199,15 +200,20 @@
           <div class="attr-box">
             <span class="attr-label">Peso</span>
             <span class="attr-value">
-              {% if pet.peso %}{{ pet.peso }} kg{% else %}Não informado{% endif %}
+              {% if pet.peso %}{{ pet.peso|intcomma }} kg{% else %}Não informado{% endif %}
             </span>
           </div>
         </div>
         {% if pet.data_nascimento %}
           <div class="col-6 col-sm-4">
             <div class="attr-box">
-              <span class="attr-label">Nascimento</span>
-              <span class="attr-value">{{ pet.data_nascimento|date:"d/m/Y" }}</span>
+              <span class="attr-label">Idade</span>
+              <span class="attr-value">
+                {{ pet.data_nascimento|timesince }}
+                <small class="text-muted fw-normal d-block" style="font-size: 0.75rem;">
+                  Nascido em {{ pet.data_nascimento|date:"d/m/Y" }}
+                </small>
+              </span>
             </div>
           </div>
         {% endif %}
@@ -268,6 +274,9 @@
           <tr>
             <td class="fw-semibold text-dark">
               {{ reg.data|date:"d/m/Y" }}
+              <small class="text-muted fw-normal d-block" style="font-size: 0.75rem;">
+                há {{ reg.data|timesince }}
+              </small>
             </td>
             <td>
               <span class="badge rounded-pill px-3 py-2 fw-semibold
