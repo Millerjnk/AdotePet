@@ -1,17 +1,23 @@
+import logging
 from django.conf import settings
 from django.core.mail import send_mail
+
+logger = logging.getLogger(__name__)
 
 
 def enviar_email_seguro(assunto, mensagem, destinatario):
     if not destinatario:
         return
-    send_mail(
-        subject=assunto,
-        message=mensagem,
-        from_email=settings.DEFAULT_FROM_EMAIL,
-        recipient_list=[destinatario],
-        fail_silently=False,
-    )
+    try:
+        send_mail(
+            subject=assunto,
+            message=mensagem,
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            recipient_list=[destinatario],
+            fail_silently=False,
+        )
+    except Exception as exc:
+        logger.warning('Falha ao enviar e-mail para %s: %s', destinatario, exc)
 
 
 def notificarSolicitacao(aplicacao):

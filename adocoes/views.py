@@ -97,7 +97,10 @@ def  lista_visitas(request):
 @login_required
 @require_POST
 def atualizar_status_aplicacao(request, aplicacao_pk, novo_status):
-    aplicacao = get_object_or_404(AplicacaoAdocao, pk= aplicacao_pk)
+    if novo_status not in ['A', 'R', 'C']:
+        raise PermissionDenied()
+
+    aplicacao = get_object_or_404(AplicacaoAdocao, pk=aplicacao_pk)
     pet = aplicacao.pet
     eh_responsavel = pet.responsavel == request.user or request.user.is_staff
     eh_adotante = aplicacao.adotante == request.user
@@ -106,14 +109,18 @@ def atualizar_status_aplicacao(request, aplicacao_pk, novo_status):
         raise PermissionDenied()
     if novo_status in ['A', 'R'] and not eh_responsavel:
         raise PermissionDenied()
-    
+
+    if aplicacao.status != 'P':
+        messages.warning(request, 'Esta solicitação já foi finalizada e não pode mais ser alterada.')
+        return redirect('minhas_adocoes')
+
     outras_rejeitadas = []
 
     with transaction.atomic():
         aplicacao.status = novo_status
         aplicacao.save()
 
-        if novo_status == "A":
+        if novo_status == 'A':
             pet.status = 'C'
             pet.save()
 
@@ -127,20 +134,22 @@ def atualizar_status_aplicacao(request, aplicacao_pk, novo_status):
                 outra.status = 'R'
                 outras_rejeitadas.append(outra)
 
-            AplicacaoAdocao.objects.filter(pet= pet, status='P').exclude(pk=aplicacao.pk).update(status='R')
+            AplicacaoAdocao.objects.filter(pet=pet, status='P').exclude(pk=aplicacao.pk).update(status='R')
+            CronogramaVisita.objects.filter(aplicacao__pet=pet, status='A').exclude(aplicacao=aplicacao).update(status='C')
 
             TermoAdocao.objects.get_or_create(
-                aplicacao = aplicacao,
+                aplicacao=aplicacao,
                 defaults={
                     'responsavel': pet.responsavel,
                     'data_adocao': date.today(),
-                    'termos_aceitos':True,
+                    'termos_aceitos': True,
                 },
             )
-            messages.success(request, f'Adoção de {pet.nome} aprovada! Termo de adoção registrado')
+            messages.success(request, f'Adoção de {pet.nome} aprovada! Termo de adoção registrado.')
 
         elif novo_status in ['R', 'C']:
-            ainda_tem_ativas = AplicacaoAdocao.objects.filter(pet = pet, status__in = ['P', 'A']).exists()
+            aplicacao.visitas.filter(status='A').update(status='C')
+            ainda_tem_ativas = AplicacaoAdocao.objects.filter(pet=pet, status__in=['P', 'A']).exists()
 
             if not ainda_tem_ativas:
                 pet.status = 'D'
