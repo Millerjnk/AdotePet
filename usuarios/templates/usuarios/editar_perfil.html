@@ -1,0 +1,214 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Editar Perfil | AdotePet{% endblock %}
+
+{% block extra_css %}
+<style>
+    .editar-container {
+        padding-top: 12px;
+        padding-bottom: 40px;
+    }
+
+    .editar-card {
+        background-color: var(--cor-fundo-suave);
+        border: 1px solid var(--cor-principal);
+        border-radius: 12px;
+        padding: 30px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .editar-titulo {
+        color: #8050b5;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .editar-subtitulo {
+        color: #66616e;
+        margin-bottom: 25px;
+    }
+
+    .campo-formulario {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+    }
+
+    .campo-formulario .form-label {
+        color: #34313a;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .campo-formulario .form-control {
+        display: block;
+        width: 100%;
+        min-height: 46px;
+        box-sizing: border-box;
+        border: 1px solid #d8c6eb;
+        border-radius: 7px;
+        padding: 10px 12px;
+        color: #34313a;
+        background-color: #ffffff;
+        font-size: 16px;
+    }
+
+    .campo-formulario .form-control:focus {
+        border-color: var(--cor-principal);
+        box-shadow: 0 0 0 0.2rem rgba(163, 116, 221, 0.2);
+        outline: none;
+    }
+
+    .erro-campo {
+        color: #dc3545;
+        font-size: 13px;
+        margin-top: 5px;
+    }
+
+    .btn-salvar {
+        background-color: var(--cor-principal);
+        color: white;
+        border: none;
+        padding: 10px 22px;
+        border-radius: 7px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-block;
+        cursor: pointer;
+    }
+
+    .btn-salvar:hover {
+        background-color: #8f5ec4;
+        color: white;
+    }
+
+    .btn-cancelar {
+        background-color: #e9e2f1;
+        color: #62458a;
+        border: none;
+        padding: 10px 22px;
+        border-radius: 7px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .btn-cancelar:hover {
+        background-color: #dcd0eb;
+        color: #4d207c;
+    }
+
+    @media (max-width: 576px) {
+        .editar-card {
+            padding: 20px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="container editar-container">
+    <div class="editar-card">
+
+        <h2 class="editar-titulo">
+            Editar informações pessoais
+        </h2>
+
+        <p class="editar-subtitulo">
+            Atualize seus dados pessoais no AdotePet.
+        </p>
+
+        <form method="POST" novalidate>
+            {% csrf_token %}
+
+            <!-- Erros gerais do formulário -->
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger">
+                    {% for erro in form.non_field_errors %}
+                        <div>{{ erro }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="row g-3">
+
+                <!-- Nome -->
+                <div class="col-md-6">
+                    <div class="campo-formulario">
+                        <label for="{{ form.first_name.id_for_label }}" class="form-label">
+                            Nome
+                        </label>
+
+                        {{ form.first_name }}
+
+                        {% for erro in form.first_name.errors %}
+                            <div class="erro-campo">{{ erro }}</div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Sobrenome -->
+                <div class="col-md-6">
+                    <div class="campo-formulario">
+                        <label for="{{ form.last_name.id_for_label }}" class="form-label">
+                            Sobrenome
+                        </label>
+
+                        {{ form.last_name }}
+
+                        {% for erro in form.last_name.errors %}
+                            <div class="erro-campo">{{ erro }}</div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- E-mail -->
+                <div class="col-md-6">
+                    <div class="campo-formulario">
+                        <label for="{{ form.email.id_for_label }}" class="form-label">
+                            E-mail
+                        </label>
+
+                        {{ form.email }}
+
+                        {% for erro in form.email.errors %}
+                            <div class="erro-campo">{{ erro }}</div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Telefone -->
+                <div class="col-md-6">
+                    <div class="campo-formulario">
+                        <label for="{{ form.telefone.id_for_label }}" class="form-label">
+                            Telefone
+                        </label>
+
+                        {{ form.telefone }}
+
+                        {% for erro in form.telefone.errors %}
+                            <div class="erro-campo">{{ erro }}</div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Botões -->
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                <button type="submit" class="btn-salvar">
+                    Salvar alterações
+                </button>
+
+                <a href="{% url 'perfil' %}" class="btn-cancelar">
+                    Cancelar
+                </a>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+{% endblock %}

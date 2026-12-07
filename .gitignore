@@ -9,3 +9,8 @@ __pycache__/
 
 # Banco de dados local
 # db.sqlite3
+
+# Arquivo de credenciais
+.env
+.env.*
+!.env.example

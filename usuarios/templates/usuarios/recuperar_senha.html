@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recuperar Senha | AdotePet</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background-color: #f5f0fb;
+            background-image:
+                linear-gradient(135deg, rgba(128, 80, 181, 0.52), rgba(52, 49, 58, 0.60)),
+                url('https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=1600&q=80');
+            background-size: cover;
+            background-position: center;
+        }
+        .card {
+            background: rgba(254, 255, 255, 0.96);
+            width: 100%;
+            max-width: 420px;
+            padding: 36px 32px;
+            border-radius: 16px;
+            box-shadow: 0 12px 32px rgba(52, 49, 58, 0.25);
+        }
+        h1 { text-align: center; color: #8050b5; margin: 0 0 8px; font-size: 24px; }
+        p { text-align: center; color: #5c5766; font-size: 14px; line-height: 1.5; margin-bottom: 22px; }
+        label { display: block; margin-bottom: 6px; color: #34313a; font-weight: 600; font-size: 14px; }
+        input {
+            width: 100%; padding: 12px; border: 1px solid #d5c8e8;
+            border-radius: 8px; font-size: 15px; color: #34313a;
+        }
+        input:focus { outline: none; border-color: #a374dd; box-shadow: 0 0 0 3px rgba(163, 116, 221, 0.2); }
+        button {
+            width: 100%; padding: 12px; margin-top: 20px; background: #a374dd;
+            color: #feffff; border: none; border-radius: 8px; cursor: pointer;
+            font-size: 15px; font-weight: 600;
+        }
+        button:hover { background: #8f5ec4; }
+        .voltar { display: block; text-align: center; margin-top: 16px; color: #8050b5; font-size: 14px; text-decoration: none; font-weight: 600; }
+        .voltar:hover { text-decoration: underline; }
+        .erro { color: #b42318; font-size: 13px; margin-top: 6px; }
+    </style>
+</head>
+<body>
+    <main class="card">
+        <h1>Esqueceu sua senha?</h1>
+        <p>Informe o e-mail cadastrado na sua conta. Enviaremos um link para você criar uma nova senha.</p>
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+            <label for="id_email">E-mail</label>
+            <input type="email" name="email" id="id_email" required placeholder="seuemail@exemplo.com">
+            {% for error in form.email.errors %}
+                <div class="erro">{{ error }}</div>
+            {% endfor %}
+
+            <button type="submit">Enviar link de recuperação</button>
+        </form>
+
+        <a href="{% url 'login' %}" class="voltar">Voltar para o login</a>
+    </main>
+</body>
+</html>

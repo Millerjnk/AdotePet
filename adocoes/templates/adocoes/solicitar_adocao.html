@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+
+{% block title %}Adotar {{ pet.nome }} - AdotePet{% endblock %}
+
+{% block content %}
+<style>
+  .form-card {
+    border: none;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+    background: #ffffff;
+  }
+  .form-header-purple {
+    background: linear-gradient(135deg, #9d65c9 0%, #834db3 100%);
+    color: #fff;
+    padding: 1.5rem 2rem;
+  }
+  .form-body-clean {
+    padding: 2rem;
+  }
+  .pet-summary-box {
+    background: linear-gradient(135deg, #f8f5fc 0%, #f1f7fd 100%);
+    border: 1px solid #e6dcf2;
+    border-radius: 14px;
+    padding: 1rem 1.25rem;
+  }
+  .pet-avatar-lg {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    object-fit: cover;
+    background: #e9d8f8;
+    color: #7c43b0;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    flex-shrink: 0;
+  }
+  .form-label-modern {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #374151;
+    margin-bottom: 0.4rem;
+  }
+  .form-body-clean .form-control,
+  .form-body-clean .form-select {
+    border-radius: 10px;
+    border: 1px solid #dfe3eb;
+    padding: 0.65rem 0.95rem;
+    background-color: #fafbfe;
+    transition: all 0.2s ease;
+  }
+  .form-body-clean .form-control:focus,
+  .form-body-clean .form-select:focus {
+    background-color: #ffffff;
+    border-color: #9d65c9;
+    box-shadow: 0 0 0 0.2rem rgba(157, 101, 201, 0.18);
+  }
+  .switch-card {
+    background-color: #fafbfe;
+    border: 1px solid #dfe3eb;
+    border-radius: 12px;
+    padding: 0.85rem 1.1rem;
+  }
+  .btn-pill {
+    border-radius: 50rem;
+    padding: 0.55rem 1.4rem;
+  }
+</style>
+
+<div class="row justify-content-center py-3">
+  <div class="col-lg-7 col-md-9">
+    <div class="form-card">
+      <div class="form-header-purple">
+        <h4 class="mb-1 fw-bold">Solicitar Adoção</h4>
+        <p class="mb-0 small opacity-75">Conte um pouco sobre você para o responsável avaliar seu pedido.</p>
+      </div>
+
+      <div class="form-body-clean">
+        <!-- Resumo do Pet -->
+        <div class="pet-summary-box d-flex align-items-center gap-3 mb-4">
+          {% if pet.foto %}
+            <img src="{{ pet.foto.url }}" alt="{{ pet.nome }}" class="pet-avatar-lg">
+          {% else %}
+            <div class="pet-avatar-lg">{{ pet.nome|slice:":1"|upper }}</div>
+          {% endif %}
+          <div>
+            <span class="badge bg-white text-dark border rounded-pill mb-1" style="font-size: 0.72rem;">Pet selecionado</span>
+            <h5 class="fw-bold text-dark mb-0">{{ pet.nome }}</h5>
+            <small class="text-muted">
+              {{ pet.raca|default:"SRD" }} &bull; Porte {{ pet.get_porte_display }} &bull; {{ pet.get_sexo_display }}
+            </small>
+          </div>
+        </div>
+
+        <form method="post">
+          {% csrf_token %}
+
+          <div class="mb-3">
+            <label for="{{ form.tipo_moradia.id_for_label }}" class="form-label-modern">
+              Tipo de Moradia
+            </label>
+            {{ form.tipo_moradia }}
+            {% if form.tipo_moradia.errors %}
+              <div class="text-danger small mt-1">{{ form.tipo_moradia.errors }}</div>
+            {% endif %}
+          </div>
+
+          <div class="switch-card mb-3">
+            <div class="form-check form-switch mb-0 d-flex align-items-center justify-content-between ps-0">
+              <div>
+                <label for="{{ form.outros_animais.id_for_label }}" class="form-check-label fw-bold text-dark d-block" style="cursor: pointer;">
+                  Já possuo outros animais em casa
+                </label>
+                <small class="text-muted">Ajuda o responsável a avaliar a adaptação de {{ pet.nome }}.</small>
+              </div>
+              <div class="ms-3">
+                {{ form.outros_animais }}
+              </div>
+            </div>
+            {% if form.outros_animais.errors %}
+              <div class="text-danger small mt-1">{{ form.outros_animais.errors }}</div>
+            {% endif %}
+          </div>
+
+          <div class="mb-4">
+            <label for="{{ form.motivacao.id_for_label }}" class="form-label-modern">
+              Por que deseja adotar {{ pet.nome }}?
+            </label>
+            {{ form.motivacao }}
+            {% if form.motivacao.errors %}
+              <div class="text-danger small mt-1">{{ form.motivacao.errors }}</div>
+            {% endif %}
+          </div>
+
+          <hr class="my-4 text-muted opacity-25">
+
+          <div class="d-flex justify-content-between align-items-center">
+            <a href="{% url 'detalhe_pet' pet.pk %}" class="btn btn-outline-secondary btn-pill fw-semibold">
+              Cancelar
+            </a>
+            <button type="submit" class="btn btn-custom-primary btn-pill fw-bold shadow-sm">
+              Enviar Solicitação
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

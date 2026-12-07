@@ -1,0 +1,369 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Gerenciamento de Adoções - AdotePet{% endblock %}
+
+{% block content %}
+<style>
+  .page-header-box {
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(8px);
+    border-radius: 16px;
+    padding: 1.5rem 2rem;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+  }
+  .section-card {
+    border: none;
+    border-radius: 16px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05);
+    background: #ffffff;
+  }
+  .section-header-purple {
+    background: linear-gradient(135deg, #9d65c9 0%, #834db3 100%);
+    color: #fff;
+    padding: 1.15rem 1.75rem;
+    border-radius: 16px 16px 0 0;
+  }
+  .section-header-clean {
+    background: #ffffff;
+    border-bottom: 1px solid #f0f2f5;
+    padding: 1.15rem 1.75rem;
+    border-radius: 16px 16px 0 0;
+  }
+  .table-modern {
+    table-layout: fixed;
+    width: 100%;
+  }
+  .table-modern thead th {
+    background-color: #f8f9fc;
+    color: #6c757d;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 700;
+    border-bottom: 1px solid #edf0f5;
+    padding: 0.95rem 1.25rem;
+    white-space: nowrap;
+  }
+  .table-modern tbody td {
+    padding: 1.25rem 1.25rem;
+    border-bottom: 1px solid #f3f5f8;
+    vertical-align: middle;
+    word-wrap: break-word;
+  }
+  .table-modern tbody tr:last-child td {
+    border-bottom: none;
+  }
+  .table-modern tbody tr:hover {
+    background-color: #fafbfe;
+  }
+  .pet-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    object-fit: cover;
+    background: #f0e6f8;
+    color: #834db3;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+  .badge-soft-warning {
+    background-color: #fff8e6;
+    color: #b7791f;
+    border: 1px solid #fde68a;
+  }
+  .badge-soft-success {
+    background-color: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+  }
+  .badge-soft-danger {
+    background-color: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+  }
+  .badge-soft-secondary {
+    background-color: #f3f4f6;
+    color: #4b5563;
+    border: 1px solid #e5e7eb;
+  }
+  .perfil-tag {
+    display: inline-block;
+    background-color: #f4f6f9;
+    color: #495057;
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 0.2rem 0.55rem;
+    border-radius: 6px;
+    margin-top: 0.35rem;
+  }
+  .motivacao-box {
+    background-color: #f8f9fb;
+    border-left: 3px solid #9d65c9;
+    padding: 0.65rem 0.9rem;
+    border-radius: 0 10px 10px 0;
+    color: #374151;
+    font-size: 0.86rem;
+    line-height: 1.5;
+  }
+  .btn-pill {
+    border-radius: 50rem;
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+  .dropdown-menu-clean {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+    padding: 0.4rem;
+    min-width: 175px;
+  }
+  .dropdown-menu-clean .dropdown-item {
+    border-radius: 8px;
+    padding: 0.5rem 0.85rem;
+    font-size: 0.88rem;
+    font-weight: 500;
+  }
+</style>
+
+<!-- Cabeçalho -->
+<div class="page-header-box d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h2 class="fw-bold text-dark mb-1">Gerenciamento de Adoções</h2>
+    <p class="text-muted mb-0 small">Acompanhe pedidos recebidos, aprove adoções e emita termos oficiais.</p>
+  </div>
+  <a href="{% url 'lista_visitas' %}" class="btn btn-custom-primary btn-pill fw-semibold shadow-sm">
+    Cronograma de Visitas
+  </a>
+</div>
+
+<!-- SEÇÃO DO RESPONSÁVEL (Solicitações Recebidas) -->
+{% if user.tipo_usuario == 'R' or user.is_staff %}
+  <div class="section-card mb-5">
+    <div class="section-header-purple d-flex justify-content-between align-items-center">
+      <div>
+        <h5 class="mb-0 fw-bold">Solicitações Recebidas</h5>
+        <small class="opacity-75">Pedidos de adoção para os pets cadastrados por você</small>
+      </div>
+      <span class="badge bg-white text-dark rounded-pill px-3 py-2 fw-semibold">
+        {{ solicitacoes_recebidas|length|apnumber }} pedido{{ solicitacoes_recebidas|length|pluralize }}
+      </span>
+    </div>
+
+    <div class="table-responsive" style="overflow: visible;">
+      <table class="table table-modern mb-0">
+        <thead>
+          <tr>
+            <th style="width: 21%;">Pet</th>
+            <th style="width: 23%;">Interessado</th>
+            <th style="width: 32%;">Motivação</th>
+            <th style="width: 11%;" class="text-center">Status</th>
+            <th style="width: 13%;" class="text-end">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for app in solicitacoes_recebidas %}
+            <tr>
+              <!-- Coluna 1: Pet -->
+              <td>
+                <div class="d-flex align-items-center gap-3">
+                  {% if app.pet.foto %}
+                    <img src="{{ app.pet.foto.url }}" alt="{{ app.pet.nome }}" class="pet-avatar">
+                  {% else %}
+                    <div class="pet-avatar">{{ app.pet.nome|slice:":1"|upper }}</div>
+                  {% endif %}
+                  <div class="min-w-0">
+                    <a href="{% url 'detalhe_pet' app.pet.pk %}" class="fw-bold text-dark text-decoration-none d-block">
+                      {{ app.pet.nome }}
+                    </a>
+                    <small class="text-muted d-block">{{ app.pet.raca|default:"SRD" }}</small>
+                  </div>
+                </div>
+              </td>
+
+              <!-- Coluna 2: Interessado + Perfil agrupados -->
+              <td>
+                <div class="fw-semibold text-dark">{{ app.adotante.get_full_name|default:app.adotante.username }}</div>
+                <small class="text-muted d-block">{{ app.adotante.telefone|default:"Sem telefone" }}</small>
+                <div class="d-flex flex-wrap gap-1">
+                  <span class="perfil-tag">{{ app.get_tipo_moradia_display }}</span>
+                  <span class="perfil-tag">Outros pets: {% if app.outros_animais %}Sim{% else %}Não{% endif %}</span>
+                </div>
+              </td>
+
+              <!-- Coluna 3: Motivação + Data discreta -->
+              <td>
+                <div class="motivacao-box">
+                  {{ app.motivacao }}
+                  <div class="text-muted mt-1" style="font-size: 0.74rem;">
+                    Solicitado {{ app.data_solicitacao|naturalday }}
+                  </div>
+                </div>
+              </td>
+
+              <!-- Coluna 4: Status -->
+              <td class="text-center">
+                <span class="badge rounded-pill px-3 py-2 fw-semibold
+                  {% if app.status == 'P' %}badge-soft-warning
+                  {% elif app.status == 'A' %}badge-soft-success
+                  {% elif app.status == 'R' %}badge-soft-danger
+                  {% else %}badge-soft-secondary{% endif %}">
+                  {{ app.get_status_display }}
+                </span>
+              </td>
+
+              <!-- Coluna 5: Ações limpas -->
+              <td class="text-end">
+                {% if app.status == 'P' %}
+                  <div class="dropdown">
+                    <button class="btn btn-sm btn-custom-primary btn-pill fw-semibold dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                      Gerenciar
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end dropdown-menu-clean">
+                      <li>
+                        <a class="dropdown-item text-info fw-semibold" href="{% url 'agendar_visita' app.pk %}">
+                          Agendar Visita
+                        </a>
+                      </li>
+                      <li><hr class="dropdown-divider my-1"></li>
+                      <li>
+                        <form method="post" action="{% url 'atualizar_status_aplicacao' app.pk 'A' %}">
+                          {% csrf_token %}
+                          <button type="submit" class="dropdown-item text-success fw-semibold" onclick="return confirm('Confirmar aprovação desta adoção?')">
+                            Aprovar Adoção
+                          </button>
+                        </form>
+                      </li>
+                      <li>
+                        <form method="post" action="{% url 'atualizar_status_aplicacao' app.pk 'R' %}">
+                          {% csrf_token %}
+                          <button type="submit" class="dropdown-item text-danger" onclick="return confirm('Rejeitar esta solicitação?')">
+                            Rejeitar Pedido
+                          </button>
+                        </form>
+                      </li>
+                    </ul>
+                  </div>
+                {% elif app.status == 'A' %}
+                  <a href="{% url 'ver_termo_adocao' app.pk %}" class="btn btn-sm btn-outline-success btn-pill fw-semibold">
+                    Ver Termo
+                  </a>
+                {% else %}
+                  <span class="text-muted small">—</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="5" class="text-center py-5">
+                <p class="text-muted mb-0">Nenhuma solicitação recebida até o momento.</p>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endif %}
+
+<!-- SEÇÃO DO ADOTANTE (Solicitações Enviadas) -->
+<div class="section-card mb-4">
+  <div class="section-header-clean d-flex justify-content-between align-items-center">
+    <div>
+      <h5 class="mb-0 fw-bold text-dark">Minhas Solicitações de Adoção</h5>
+      <small class="text-muted">Pedidos que você enviou para adotar um pet</small>
+    </div>
+    <span class="badge bg-light text-secondary border rounded-pill px-3 py-2 fw-semibold">
+      {{ solicitacoes_feitas|length }} pedido{{ solicitacoes_feitas|length|pluralize }}
+    </span>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-modern mb-0">
+      <thead>
+        <tr>
+          <th style="width: 30%;">Pet</th>
+          <th style="width: 26%;">Responsável</th>
+          <th style="width: 16%;">Data do Pedido</th>
+          <th style="width: 14%;" class="text-center">Status</th>
+          <th style="width: 14%;" class="text-end">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for app in solicitacoes_feitas %}
+          <tr>
+            <td>
+              <div class="d-flex align-items-center gap-3">
+                {% if app.pet.foto %}
+                  <img src="{{ app.pet.foto.url }}" alt="{{ app.pet.nome }}" class="pet-avatar">
+                {% else %}
+                  <div class="pet-avatar">{{ app.pet.nome|slice:":1"|upper }}</div>
+                {% endif %}
+                <div>
+                  <a href="{% url 'detalhe_pet' app.pet.pk %}" class="fw-bold text-dark text-decoration-none d-block">
+                    {{ app.pet.nome }}
+                  </a>
+                  <small class="text-muted">{{ app.pet.raca|default:"SRD" }}</small>
+                </div>
+              </div>
+            </td>
+            <td class="text-dark fw-medium">
+              {{ app.pet.responsavel.get_full_name|default:app.pet.responsavel.username }}
+            </td>
+            <td class="text-muted small fw-medium">
+              {{ app.data_solicitacao|naturalday|capfirst }}
+            </td>
+            <td class="text-center">
+              <span class="badge rounded-pill px-3 py-2 fw-semibold
+                {% if app.status == 'P' %}badge-soft-warning
+                {% elif app.status == 'A' %}badge-soft-success
+                {% elif app.status == 'R' %}badge-soft-danger
+                {% else %}badge-soft-secondary{% endif %}">
+                {{ app.get_status_display }}
+              </span>
+            </td>
+            <td class="text-end">
+              {% if app.status == 'P' %}
+                <form method="post" action="{% url 'atualizar_status_aplicacao' app.pk 'C' %}" class="d-inline">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-outline-danger btn-pill fw-semibold" onclick="return confirm('Deseja cancelar sua solicitação?')">
+                    Cancelar Pedido
+                  </button>
+                </form>
+              {% elif app.status == 'A' %}
+                <a href="{% url 'ver_termo_adocao' app.pk %}" class="btn btn-sm btn-outline-success btn-pill fw-semibold">
+                  Ver Termo
+                </a>
+              {% elif app.status == 'C' %}
+                <form method="post" action="{% url 'excluir_aplicacao' app.pk %}" class="d-inline">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-outline-danger rounded-circle p-2" title="Remover do histórico" aria-label="Remover do histórico" onclick="return confirm('Remover esta solicitação cancelada do seu histórico?')">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 16 16">
+                      <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/>
+                      <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"/>
+                    </svg>
+                  </button>
+                </form>
+              {% else %}
+                <span class="text-muted small">—</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="5" class="text-center py-5">
+              <p class="text-muted mb-2">Você ainda não realizou nenhuma solicitação de adoção.</p>
+              <a href="{% url 'lista_pets' %}" class="btn btn-sm btn-custom-primary btn-pill fw-semibold">
+                Explorar pets disponíveis
+              </a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

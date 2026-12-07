@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+
+{% block title %}Agendar Visita - AdotePet{% endblock %}
+
+{% block content %}
+<style>
+  .local-card {
+    border: 1.5px solid #dfe3eb;
+    border-radius: 12px;
+    padding: 0.9rem 1.1rem;
+    background-color: #fafbfe;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .local-card:hover {
+    border-color: #c49ee6;
+    background-color: #f8f5fc;
+  }
+  .local-card:has(input:checked) {
+    border-color: #9d65c9;
+    background-color: #f5effb;
+    box-shadow: 0 0 0 0.15rem rgba(157, 101, 201, 0.14);
+  }
+  .local-card-text {
+    font-size: 0.9rem;
+    line-height: 1.45;
+    color: #374151;
+  }
+  .local-card-text::first-line {
+    font-weight: 700;
+    color: #1f2937;
+  }
+  .form-card {
+    border: none;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+    background: #ffffff;
+  }
+  .form-header-purple {
+    background: linear-gradient(135deg, #9d65c9 0%, #834db3 100%);
+    color: #fff;
+    padding: 1.5rem 2rem;
+  }
+  .form-body-clean {
+    padding: 2rem;
+  }
+  .context-box {
+    background: linear-gradient(135deg, #f8f5fc 0%, #f1f7fd 100%);
+    border: 1px solid #e6dcf2;
+    border-radius: 14px;
+    padding: 1rem 1.25rem;
+  }
+  .pet-avatar-md {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    object-fit: cover;
+    background: #e9d8f8;
+    color: #7c43b0;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+  }
+  .form-label-modern {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #374151;
+    margin-bottom: 0.4rem;
+  }
+  .form-body-clean .form-control {
+    border-radius: 10px;
+    border: 1px solid #dfe3eb;
+    padding: 0.65rem 0.95rem;
+    background-color: #fafbfe;
+    transition: all 0.2s ease;
+  }
+  .form-body-clean .form-control:focus {
+    background-color: #ffffff;
+    border-color: #9d65c9;
+    box-shadow: 0 0 0 0.2rem rgba(157, 101, 201, 0.18);
+  }
+  .btn-pill {
+    border-radius: 50rem;
+    padding: 0.55rem 1.4rem;
+  }
+</style>
+
+<div class="row justify-content-center py-3">
+  <div class="col-lg-7 col-md-9">
+    <div class="form-card">
+      <div class="form-header-purple">
+        <h4 class="mb-1 fw-bold">Agendar Visita</h4>
+        <p class="mb-0 small opacity-75">Defina data, horário e local para o encontro com o interessado.</p>
+      </div>
+
+      <div class="form-body-clean">
+        <!-- Contexto do Pet e Interessado -->
+        <div class="context-box d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+          <div class="d-flex align-items-center gap-3">
+            {% if aplicacao.pet.foto %}
+              <img src="{{ aplicacao.pet.foto.url }}" alt="{{ aplicacao.pet.nome }}" class="pet-avatar-md">
+            {% else %}
+              <div class="pet-avatar-md">{{ aplicacao.pet.nome|slice:":1"|upper }}</div>
+            {% endif %}
+            <div>
+              <small class="text-muted d-block">Visita para conhecer</small>
+              <strong class="text-dark fs-6">{{ aplicacao.pet.nome }}</strong>
+            </div>
+          </div>
+
+          <div class="text-md-end">
+            <small class="text-muted d-block">Interessado(a)</small>
+            <strong class="text-dark">
+              {{ aplicacao.adotante.get_full_name|default:aplicacao.adotante.username }}
+            </strong>
+            {% if aplicacao.adotante.telefone %}
+              <small class="text-muted d-block">{{ aplicacao.adotante.telefone }}</small>
+            {% endif %}
+          </div>
+        </div>
+
+        <form method="post">
+          {% csrf_token %}
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label for="{{ form.data.id_for_label }}" class="form-label-modern">Data da Visita</label>
+              {{ form.data }}
+              {% if form.data.errors %}<div class="text-danger small mt-1">{{ form.data.errors }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label for="{{ form.horario.id_for_label }}" class="form-label-modern">Horário</label>
+              {{ form.horario }}
+              {% if form.horario.errors %}<div class="text-danger small mt-1">{{ form.horario.errors }}</div>{% endif %}
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label-modern d-block">Local do Encontro</label>
+
+            {% if form.opcao_local.field.choices %}
+              <div class="d-flex flex-column gap-2">
+                {% for radio in form.opcao_local %}
+                  <label class="local-card d-flex align-items-start gap-3 mb-0">
+                    <div class="pt-1">{{ radio.tag }}</div>
+                    <div class="local-card-text">{{ radio.choice_label|linebreaksbr }}</div>
+                  </label>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="alert alert-warning small mb-0">
+                Nenhum endereço cadastrado para o responsável ou adotante.
+              </div>
+            {% endif %}
+
+            {% if form.opcao_local.errors %}
+              <div class="text-danger small mt-1">{{ form.opcao_local.errors }}</div>
+            {% endif %}
+          </div>
+
+          <div class="mb-4">
+            <label for="{{ form.observacoes.id_for_label }}" class="form-label-modern">
+              Observações <span class="text-muted fw-normal">(opcional)</span>
+            </label>
+            {{ form.observacoes }}
+            {% if form.observacoes.errors %}<div class="text-danger small mt-1">{{ form.observacoes.errors }}</div>{% endif %}
+          </div>
+
+          <hr class="my-4 text-muted opacity-25">
+
+          <div class="d-flex justify-content-between align-items-center">
+            <a href="{% url 'minhas_adocoes' %}" class="btn btn-outline-secondary btn-pill fw-semibold">
+              Voltar
+            </a>
+            <button type="submit" class="btn btn-custom-primary btn-pill fw-bold shadow-sm">
+              Confirmar Agendamento
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

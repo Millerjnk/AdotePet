@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Cronograma de Visitas - AdotePet{% endblock %}
+
+{% block content %}
+<style>
+  .page-header-box {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(8px);
+    border-radius: 16px;
+    padding: 1.5rem 2rem;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+  }
+  .visita-card {
+    border: none;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.05);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    overflow: hidden;
+    height: 100%;
+  }
+  .visita-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
+  }
+  .visita-top-agendada {
+    border-top: 4px solid #0dcaf0;
+  }
+  .visita-top-realizada {
+    border-top: 4px solid #198754;
+  }
+  .visita-top-cancelada {
+    border-top: 4px solid #adb5bd;
+  }
+  .pet-avatar {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    object-fit: cover;
+    background: #f0e6f8;
+    color: #834db3;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    flex-shrink: 0;
+  }
+  .datetime-pill {
+    background-color: #f5effb;
+    color: #6f3fa0;
+    border-radius: 10px;
+    padding: 0.45rem 0.85rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    display: inline-block;
+  }
+  .local-box {
+    background-color: #f8f9fb;
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+  }
+  .badge-soft-info {
+    background-color: #e0f7fa;
+    color: #006064;
+    border: 1px solid #b2ebf2;
+  }
+  .badge-soft-success {
+    background-color: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+  }
+  .badge-soft-secondary {
+    background-color: #f3f4f6;
+    color: #4b5563;
+    border: 1px solid #e5e7eb;
+  }
+  .btn-pill {
+    border-radius: 50rem;
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+</style>
+
+<!-- Cabeçalho -->
+<div class="page-header-box d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h2 class="fw-bold text-dark mb-1">Cronograma de Visitas</h2>
+    <p class="text-muted mb-0 small">Encontros agendados entre adotantes e responsáveis para conhecer os pets.</p>
+  </div>
+  <a href="{% url 'minhas_adocoes' %}" class="btn btn-custom-primary btn-pill fw-semibold shadow-sm">
+    &larr; Voltar para Adoções
+  </a>
+</div>
+
+{% if visitas %}
+  <div class="row g-4 mb-5">
+    {% for visita in visitas %}
+      <div class="col-md-6">
+        <div class="visita-card p-4 d-flex flex-column justify-content-between
+          {% if visita.status == 'A' %}visita-top-agendada
+          {% elif visita.status == 'R' %}visita-top-realizada
+          {% else %}visita-top-cancelada{% endif %}">
+          
+          <div>
+            <!-- Topo: Pet + Status -->
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+              <div class="d-flex align-items-center gap-3">
+                {% if visita.aplicacao.pet.foto %}
+                  <img src="{{ visita.aplicacao.pet.foto.url }}" alt="{{ visita.aplicacao.pet.nome }}" class="pet-avatar">
+                {% else %}
+                  <div class="pet-avatar">{{ visita.aplicacao.pet.nome|slice:":1"|upper }}</div>
+                {% endif %}
+                <div>
+                  <h5 class="fw-bold text-dark mb-0">{{ visita.aplicacao.pet.nome }}</h5>
+                  <small class="text-muted">{{ visita.aplicacao.pet.raca|default:"SRD" }}</small>
+                </div>
+              </div>
+
+              <span class="badge rounded-pill px-3 py-2 fw-semibold
+                {% if visita.status == 'A' %}badge-soft-info
+                {% elif visita.status == 'R' %}badge-soft-success
+                {% else %}badge-soft-secondary{% endif %}">
+                {{ visita.get_status_display }}
+              </span>
+            </div>
+
+            <!-- Data e Horário -->
+            <div class="mb-3">
+              <span class="datetime-pill">
+                {{ visita.data|naturalday|capfirst }} ({{ visita.data|date:"d/m/Y" }}) &bull; {{ visita.horario|time:"H:i" }}
+              </span>
+            </div>
+
+            <!-- Participantes -->
+            <div class="row g-2 mb-3 small">
+              <div class="col-6">
+                <span class="text-muted d-block">Adotante</span>
+                <strong class="text-dark">
+                  {{ visita.aplicacao.adotante.get_full_name|default:visita.aplicacao.adotante.username }}
+                </strong>
+              </div>
+              <div class="col-6">
+                <span class="text-muted d-block">Responsável</span>
+                <strong class="text-dark">
+                  {{ visita.aplicacao.pet.responsavel.get_full_name|default:visita.aplicacao.pet.responsavel.username }}
+                </strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Local e Observações -->
+          <div class="local-box mt-2">
+            <small class="text-muted text-uppercase fw-bold d-block" style="font-size: 0.7rem; letter-spacing: 0.04em;">
+              Local do Encontro
+            </small>
+            <div class="fw-semibold text-dark">{{ visita.local }}</div>
+            {% if visita.observacoes %}
+              <small class="text-muted d-block mt-1">{{ visita.observacoes }}</small>
+            {% endif %}
+          </div>
+
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="visita-card p-5 text-center mb-5">
+    <h5 class="fw-bold text-dark mb-1">Nenhuma visita agendada</h5>
+    <p class="text-muted mb-3">Quando uma visita for marcada para uma solicitação de adoção, ela aparecerá aqui.</p>
+    <a href="{% url 'minhas_adocoes' %}" class="btn btn-custom-primary btn-pill fw-semibold">
+      Ver Solicitações de Adoção
+    </a>
+  </div>
+{% endif %}
+{% endblock %}

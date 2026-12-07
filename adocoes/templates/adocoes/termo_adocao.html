@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block title %}Termo de Adoção - {{ aplicacao.pet.nome }} - AdotePet{% endblock %}
+
+{% block content %}
+<style>
+  @media print {
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+    html, body {
+      width: 210mm;
+      height: 297mm;
+      margin: 0 !important;
+      padding: 0 !important;
+      background-color: #fff !important;
+    }
+    nav, footer, .no-print {
+      display: none !important;
+    }
+    /* Expande o container do base.html para ocupar a folha inteira */
+    .container, .container-fluid, main {
+      max-width: 100% !important;
+      width: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    .termo-documento {
+      width: 100% !important;
+      min-height: 297mm !important;
+      margin: 0 !important;
+      padding: 18mm 20mm !important;
+      border: none !important;
+      box-shadow: none !important;
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: space-between !important;
+    }
+    /* Garante que as duas colunas (Adotante e Animal) fiquem lado a lado no PDF */
+    .row-print {
+      display: flex !important;
+      flex-wrap: nowrap !important;
+    }
+    .col-print-6 {
+      width: 50% !important;
+      flex: 0 0 50% !important;
+    }
+  }
+</style>
+
+<div class="d-flex justify-content-between align-items-center mb-4 no-print">
+  <a href="{% url 'minhas_adocoes' %}" class="btn btn-outline-secondary">&larr; Voltar para Adoções</a>
+  <button onclick="window.print()" class="btn btn-custom-primary fw-bold">
+    Imprimir / Salvar PDF
+  </button>
+</div>
+
+<div class="card shadow-sm border-0 p-4 p-md-5 mb-5 bg-white termo-documento">
+  <div>
+    <div class="text-center border-bottom pb-3 mb-4">
+      <h3 class="fw-bold text-uppercase mb-1">Termo de Adoção Responsável</h3>
+      <p class="text-muted mb-0">Sistema AdotePet &bull; Registro Nº {{ termo.pk|stringformat:"05d" }}</p>
+    </div>
+
+    <div class="row row-print mb-4">
+      <div class="col-md-6 col-print-6 mb-3 mb-md-0">
+        <h6 class="fw-bold text-uppercase text-muted border-bottom pb-1 mb-2">Dados do Adotante</h6>
+        <p class="mb-1"><strong>Nome:</strong> {{ aplicacao.adotante.get_full_name|default:aplicacao.adotante.username }}</p>
+        <p class="mb-1"><strong>E-mail:</strong> {{ aplicacao.adotante.email|default:"Não informado" }}</p>
+        <p class="mb-1"><strong>Telefone:</strong> {{ aplicacao.adotante.telefone|default:"Não informado" }}</p>
+        <p class="mb-0"><strong>Tipo de Moradia:</strong> {{ aplicacao.get_tipo_moradia_display }}</p>
+      </div>
+
+      <div class="col-md-6 col-print-6">
+        <h6 class="fw-bold text-uppercase text-muted border-bottom pb-1 mb-2">Dados do Animal</h6>
+        <p class="mb-1"><strong>Nome:</strong> {{ aplicacao.pet.nome }}</p>
+        <p class="mb-1"><strong>Raça:</strong> {{ aplicacao.pet.raca|default:"SRD" }}</p>
+        <p class="mb-1"><strong>Porte / Sexo:</strong> {{ aplicacao.pet.get_porte_display }} / {{ aplicacao.pet.get_sexo_display }}</p>
+        <p class="mb-0"><strong>Responsável:</strong> {{ termo.responsavel.get_full_name|default:termo.responsavel.username }}</p>
+      </div>
+    </div>
+
+    <div class="mb-4">
+      <h6 class="fw-bold text-uppercase text-muted border-bottom pb-1 mb-2">Compromisso de Guarda Responsável</h6>
+      <p style="text-align: justify; line-height: 1.7;">
+        Pelo presente instrumento, o(a) <strong>ADOTANTE</strong> acima qualificado(a) declara receber o animal descrito neste termo, comprometendo-se a zelar pela sua saúde, integridade física e bem-estar, fornecendo alimentação adequada, água limpa, abrigo seguro, assistência médico-veterinária sempre que necessário e vacinação periódica, comprometendo-se ainda a não abandoná-lo, maltratá-lo ou repassá-lo a terceiros sem prévia comunicação ao responsável.
+      </p>
+      {% if termo.observacoes %}
+        <p class="mb-0 mt-3"><strong>Observações adicionais:</strong> {{ termo.observacoes }}</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="mt-4">
+    <div class="text-end mb-5">
+      <p class="mb-0">Data da Adoção: <strong>{{ termo.data_adocao|date:"d/m/Y" }}</strong></p>
+    </div>
+
+    <div class="row row-print text-center pt-4">
+      <div class="col-6 col-print-6">
+        <div class="border-top border-dark mx-3 pt-2">
+          <strong>{{ termo.responsavel.get_full_name|default:termo.responsavel.username }}</strong><br>
+          <small class="text-muted">Responsável / Protetor</small>
+        </div>
+      </div>
+      <div class="col-6 col-print-6">
+        <div class="border-top border-dark mx-3 pt-2">
+          <strong>{{ aplicacao.adotante.get_full_name|default:aplicacao.adotante.username }}</strong><br>
+          <small class="text-muted">Adotante</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

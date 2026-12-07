@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
@@ -12,77 +11,185 @@
 
         body {
             margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f2f6f3;
+            font-family: 'Segoe UI', Arial, sans-serif;
             min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
+            padding: 20px;
+            background-color: #f5f0fb;
+            background-image:
+                linear-gradient(135deg, rgba(128, 80, 181, 0.52), rgba(52, 49, 58, 0.60)),
+                url('https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=1600&q=80');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
         }
 
         .login-container {
-            background: white;
-            width: 90%;
-            max-width: 380px;
-            padding: 32px;
-            border-radius: 12px;
-            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.1);
+            background: rgba(254, 255, 255, 0.96);
+            backdrop-filter: blur(6px);
+            width: 100%;
+            max-width: 400px;
+            padding: 36px 32px;
+            border-radius: 16px;
+            box-shadow: 0 12px 32px rgba(52, 49, 58, 0.25);
         }
 
         h1 {
             text-align: center;
-            color: #28734a;
-            margin-bottom: 8px;
+            color: #8050b5;
+            margin: 0 0 6px;
+            font-size: 28px;
         }
 
         .subtitle {
             text-align: center;
-            color: #666;
-            margin-bottom: 24px;
+            color: #5c5766;
+            margin: 0 0 24px;
+            font-size: 15px;
         }
 
         label {
             display: block;
             margin: 14px 0 6px;
-            color: #333;
+            color: #34313a;
+            font-weight: 600;
+            font-size: 14px;
         }
 
         input {
             width: 100%;
             padding: 12px;
-            border: 1px solid #ccc;
-            border-radius: 6px;
+            border: 1px solid #d5c8e8;
+            border-radius: 8px;
+            font-size: 15px;
+            color: #34313a;
+            background: #feffff;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #a374dd;
+            box-shadow: 0 0 0 3px rgba(163, 116, 221, 0.2);
+        }
+
+        .forgot-password {
+            text-align: right;
+            margin-top: 8px;
+        }
+
+        .forgot-password a {
+            color: #8050b5;
+            font-size: 13px;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .forgot-password a:hover {
+            text-decoration: underline;
+            color: #8f5ec4;
         }
 
         button {
             width: 100%;
             padding: 12px;
             margin-top: 22px;
-            background: #28734a;
-            color: white;
+            background: #a374dd;
+            color: #feffff;
             border: none;
-            border-radius: 6px;
+            border-radius: 8px;
             cursor: pointer;
             font-size: 16px;
+            font-weight: 600;
+            transition: background 0.2s;
         }
 
         button:hover {
-            background: #205c3b;
+            background: #8f5ec4;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            text-align: center;
+            color: #7a7485;
+            font-size: 13px;
+            margin: 18px 0;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid #e2d8f0;
+        }
+
+        .divider span {
+            padding: 0 10px;
+        }
+
+        .btn-google {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            padding: 11px;
+            background: #ffffff;
+            color: #3c4043;
+            border: 1px solid #dadce0;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 600;
+            transition: background 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-google:hover {
+            background: #f8f9fa;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
         }
 
         .erro {
             color: #b42318;
             background: #fff0ee;
-            padding: 10px;
-            border-radius: 6px;
+            border: 1px solid #fecdca;
+            padding: 10px 12px;
+            border-radius: 8px;
             font-size: 14px;
+            margin-bottom: 16px;
+        }
+
+        .links-rodape {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+            color: #5c5766;
+        }
+
+        .links-rodape a {
+            color: #8050b5;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .links-rodape a:hover {
+            text-decoration: underline;
         }
     </style>
 </head>
 <body>
     <main class="login-container">
         <h1>AdotePet</h1>
-        <p class="subtitle">Entre na sua conta</p>
+        <p class="subtitle">Entre na sua conta para continuar</p>
+
+        {% if messages %}
+            {% for message in messages %}
+                <p class="erro">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
 
         {% if erro %}
             <p class="erro">{{ erro }}</p>
@@ -90,12 +197,14 @@
 
         <form method="post">
             {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next }}">
 
-            <label for="username">Usuário</label>
+            <label for="username">Usuário ou E-Mail</label>
             <input
                 type="text"
                 id="username"
                 name="username"
+                placeholder="Digite seu usuário ou e-mail"
                 required
                 autocomplete="username"
             >
@@ -109,9 +218,29 @@
                 autocomplete="current-password"
             >
 
+            <div class="forgot-password">
+                <a href="{% url 'password_reset' %}">Esqueceu sua senha?</a>
+            </div>
+
             <button type="submit">Entrar</button>
         </form>
+
+        <div class="divider"><span>ou</span></div>
+
+        <a href="{% url 'google_login' %}{% if next %}?next={{ next|urlencode }}{% endif %}" class="btn-google">
+            <svg width="18" height="18" viewBox="0 0 48 48">
+                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+            </svg>
+            Entrar com Google
+        </a>
+
+        <div class="links-rodape">
+            <p style="margin: 0 0 8px;">Não tem conta? <a href="{% url 'cadastrar_usuario' %}">Cadastre-se</a></p>
+            <p style="margin: 0;"><a href="{% url 'lista_pets' %}">&larr; Voltar ao catálogo</a></p>
+        </div>
     </main>
 </body>
 </html>
-
