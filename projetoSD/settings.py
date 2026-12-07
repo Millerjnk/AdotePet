@@ -44,7 +44,6 @@ INSTALLED_APPS = [
     'usuarios',
     'pets',
     'adocoes',
-    'api',
 ]
 
 MIDDLEWARE = [

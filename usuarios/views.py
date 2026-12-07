@@ -81,17 +81,17 @@ def telaLogin(request):
             if user.tipo_usuario in ['A', 'R'] or user.is_staff:
                 return redirect('lista_pets')
 
-            return render(request, 'registration/login.html', {
+            return render(request, 'usuarios/login.html', {
                 'erro': 'Tipo de usuário inválido.',
                 'next': next_url,
             })
 
-        return render(request, 'registration/login.html', {
+        return render(request, 'usuarios/login.html', {
             'erro': 'Usuário/e-mail ou senha incorretos.',
             'next': next_url,
         })
 
-    return render(request, 'registration/login.html', {'next': next_url})
+    return render(request, 'usuarios/login.html', {'next': next_url})
 
 
 def google_login(request):

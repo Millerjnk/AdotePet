@@ -25,7 +25,6 @@ urlpatterns = [
     path('usuarios/', include('usuarios.urls')),
     path('pets/', include('pets.urls')),
     path('adocoes/', include('adocoes.urls')),
-    path('api/', include('api.urls')),
 ]
 
 if settings.DEBUG:
