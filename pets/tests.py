@@ -15,14 +15,26 @@ class EditarRemoverPetTests(TestCase):
         cls.adotante = User.objects.create_user(username='adotante', tipo_usuario='A')
         especie = Especie.objects.create(nome='Cachorro')
         cls.raca = Raca.objects.create(nome='SRD', especie=especie)
-        cls.pet = Pet.objects.create(nome='Bolinha', cor='Preto', sexo='M', porte='P',
-                                    raca=cls.raca, responsavel=cls.dono, foto='pets/existente.jpg')
+        cls.pet = Pet.objects.create(
+            nome='Bolinha', cor='Preto', sexo='M', porte='P',
+            raca=cls.raca, responsavel=cls.dono, foto='pets/existente.jpg'
+        )
 
     def setUp(self):
         self.editar = reverse('editar_pet', args=[self.pet.pk])
         self.remover = reverse('remover_pet', args=[self.pet.pk])
-        self.dados = {'nome': 'Bolinha editado', 'raca': self.raca.pk,
-                      'sexo': 'M', 'porte': 'P', 'status': 'D'}
+        self.dados = {
+            'nome': 'Bolinha editado',
+            'cor': 'Preto',
+            'raca': self.raca.pk,
+            'sexo': 'M',
+            'porte': 'P',
+            'status': 'D',
+            'registros-TOTAL_FORMS': '0',
+            'registros-INITIAL_FORMS': '0',
+            'registros-MIN_NUM_FORMS': '0',
+            'registros-MAX_NUM_FORMS': '1000',
+        }
         self.client.force_login(self.dono)
 
     def test_editar_preserva_foto_cor_e_responsavel(self):
@@ -33,7 +45,7 @@ class EditarRemoverPetTests(TestCase):
         self.assertEqual(self.pet.responsavel_id, self.dono.pk)
         self.assertEqual(self.pet.cor, 'Preto')
         self.assertEqual(self.pet.foto.name, 'pets/existente.jpg')
-        self.assertContains(response, 'Pet atualizado com sucesso!')
+        self.assertContains(response, 'Pet e registros médicos atualizados com sucesso!')
 
     def test_edicao_invalida_nao_grava(self):
         self.dados['nome'] = 'B'
@@ -78,8 +90,12 @@ class EditarRemoverPetTests(TestCase):
         self.assertEqual(RegistroMedico.objects.count(), 0)
 
     def test_adocao_impede_exclusao_inclusive_post_direto(self):
-        AplicacaoAdocao.objects.create(pet=self.pet, adotante=self.adotante,
-                                      data_solicitacao=date.today(), motivacao='Companhia', tipo_moradia='C')
+        AplicacaoAdocao.objects.create(
+            pet=self.pet, adotante=self.adotante,
+            data_solicitacao=date.today(), motivacao='Companhia', tipo_moradia='C'
+        )
+        self.pet.status = 'A'
+        self.pet.save()
         self.assertNotContains(self.client.get(self.remover), 'Confirmar remoção')
         response = self.client.post(self.remover, follow=True)
         self.assertContains(response, 'não pode ser removido')

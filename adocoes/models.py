@@ -33,7 +33,6 @@ class AplicacaoAdocao(models.Model):
         verbose_name = "Aplicação de Adoção"
         verbose_name_plural = "Aplicações de Adoção"
         ordering = ["-data_solicitacao"]
-        unique_together = ("pet", "adotante")
     def __str__(self):
         return f"{self.pet} - {self.adotante} - {self.get_status_display()}"
     

@@ -8,7 +8,7 @@ from django.views.decorators.http import require_POST
 from pets.models import Pet
 from .forms import AplicacaoAdocaoForm, CronogramaVisitaForm
 from .models import AplicacaoAdocao, CronogramaVisita, TermoAdocao
-from .emails import notificarStatusAdocao, notificarSolicitacao, notificarVisita
+from .emails import notificarStatusAdocao, notificarSolicitacao, notificarVisita, notificarCancelamento
 
 @login_required
 def solicitar_adocao(request, pet_pk):
@@ -22,7 +22,11 @@ def solicitar_adocao(request, pet_pk):
         messages.warning(request, ('Este pet já foi adotado.'))
         return redirect('detalhe_pet', pk= pet.pk)
 
-    aplicacao_existente = AplicacaoAdocao.objects.filter(pet=pet, adotante= request.user).first()
+    if pet.status != 'D':
+        messages.warning(request, ('Este pet já está com um processo de adoção em andamento.'))
+        return redirect('detalhe_pet', pk= pet.pk)
+
+    aplicacao_existente = AplicacaoAdocao.objects.filter(pet=pet, adotante= request.user, status__in = ['P', 'A']).first()
 
     if aplicacao_existente:
         messages.info(request, 'Você já possui uma solicitação registrada para este pet.')
@@ -62,22 +66,25 @@ def minhas_adocoes(request):
 
 @login_required
 def agendar_visita(request, aplicacao_pk):
-    aplicacao = get_object_or_404(AplicacaoAdocao, pk=aplicacao_pk)
+    aplicacao = get_object_or_404(
+        AplicacaoAdocao.objects.select_related('pet__responsavel__endereco', 'adotante__endereco'),
+        pk=aplicacao_pk,
+    )
 
     if aplicacao.pet.responsavel != request.user and not request.user.is_staff:
         raise PermissionDenied('Apenas o responsável pelo pet pode agendar visitas.')
 
     if request.method == 'POST':
-        form = CronogramaVisitaForm(request.POST)
+        form = CronogramaVisitaForm(request.POST, aplicacao=aplicacao)
         if form.is_valid():
-            visita = form.save(commit= False)
+            visita = form.save(commit=False)
             visita.aplicacao = aplicacao
             visita.save()
             notificarVisita(visita)
             messages.success(request, 'Visita agendada com sucesso!')
             return redirect('minhas_adocoes')
     else:
-        form = CronogramaVisitaForm()
+        form = CronogramaVisitaForm(aplicacao=aplicacao)
 
     return render(request, 'adocoes/agendar_visita.html', {'form': form, 'aplicacao': aplicacao})
 
@@ -90,7 +97,10 @@ def  lista_visitas(request):
 @login_required
 @require_POST
 def atualizar_status_aplicacao(request, aplicacao_pk, novo_status):
-    aplicacao = get_object_or_404(AplicacaoAdocao, pk= aplicacao_pk)
+    if novo_status not in ['A', 'R', 'C']:
+        raise PermissionDenied()
+
+    aplicacao = get_object_or_404(AplicacaoAdocao, pk=aplicacao_pk)
     pet = aplicacao.pet
     eh_responsavel = pet.responsavel == request.user or request.user.is_staff
     eh_adotante = aplicacao.adotante == request.user
@@ -99,14 +109,18 @@ def atualizar_status_aplicacao(request, aplicacao_pk, novo_status):
         raise PermissionDenied()
     if novo_status in ['A', 'R'] and not eh_responsavel:
         raise PermissionDenied()
-    
+
+    if aplicacao.status != 'P':
+        messages.warning(request, 'Esta solicitação já foi finalizada e não pode mais ser alterada.')
+        return redirect('minhas_adocoes')
+
     outras_rejeitadas = []
 
     with transaction.atomic():
         aplicacao.status = novo_status
         aplicacao.save()
 
-        if novo_status == "A":
+        if novo_status == 'A':
             pet.status = 'C'
             pet.save()
 
@@ -120,20 +134,22 @@ def atualizar_status_aplicacao(request, aplicacao_pk, novo_status):
                 outra.status = 'R'
                 outras_rejeitadas.append(outra)
 
-            AplicacaoAdocao.objects.filter(pet= pet, status='P').exclude(pk=aplicacao.pk).update(status='R')
+            AplicacaoAdocao.objects.filter(pet=pet, status='P').exclude(pk=aplicacao.pk).update(status='R')
+            CronogramaVisita.objects.filter(aplicacao__pet=pet, status='A').exclude(aplicacao=aplicacao).update(status='C')
 
             TermoAdocao.objects.get_or_create(
-                aplicacao = aplicacao,
+                aplicacao=aplicacao,
                 defaults={
                     'responsavel': pet.responsavel,
                     'data_adocao': date.today(),
-                    'termos_aceitos':True,
+                    'termos_aceitos': True,
                 },
             )
-            messages.success(request, f'Adoção de {pet.nome} aprovada! Termo de adoção registrado')
+            messages.success(request, f'Adoção de {pet.nome} aprovada! Termo de adoção registrado.')
 
         elif novo_status in ['R', 'C']:
-            ainda_tem_ativas = AplicacaoAdocao.objects.filter(pet = pet, status__in = ['P', 'A']).exists()
+            aplicacao.visitas.filter(status='A').update(status='C')
+            ainda_tem_ativas = AplicacaoAdocao.objects.filter(pet=pet, status__in=['P', 'A']).exists()
 
             if not ainda_tem_ativas:
                 pet.status = 'D'
@@ -144,7 +160,8 @@ def atualizar_status_aplicacao(request, aplicacao_pk, novo_status):
         notificarStatusAdocao(aplicacao)
         for outra in outras_rejeitadas:
             notificarStatusAdocao(outra)
-
+    elif novo_status == 'C' and eh_adotante:
+        notificarCancelamento(aplicacao)
     return redirect('minhas_adocoes')
 
 
@@ -164,3 +181,19 @@ def ver_termo_adocao(request, aplicacao_pk):
     )
 
     return render(request, 'adocoes/termo_adocao.html', {'termo': termo, 'aplicacao': aplicacao})
+
+@login_required
+@require_POST
+def excluir_aplicacao(request, aplicacao_pk):
+    aplicacao = get_object_or_404(AplicacaoAdocao, pk=aplicacao_pk, adotante=request.user)
+
+    if aplicacao.status not in ['C', 'R']:
+        messages.warning(request, 'Apenas solicitações canceladas ou rejeitadas podem ser removidas do histórico.')
+        return redirect('minhas_adocoes')
+
+    with transaction.atomic():
+        aplicacao.visitas.all().delete()
+        aplicacao.delete()
+
+    messages.success(request, 'Solicitação removida do seu histórico')
+    return redirect('minhas_adocoes')

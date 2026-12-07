@@ -51,6 +51,12 @@ class UsuarioCadastroForm(UserCreationForm):
         self.fields['password1'].widget.attrs.update({'class': 'form-control', 'placeholder': 'Digite sua senha'}),
         self.fields['password2'].widget.attrs.update({'class': 'form-control', 'placeholder': 'Confirme sua senha'})
 
+    def clean_email(self):
+        email = self.cleaned_data.get('email', '').strip().lower()
+        if Usuario.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError('Já existe uma conta cadastrada com este e-mail.')
+        return email
+
 class EnderecoForm(forms.ModelForm):
     class Meta:
         model = Endereco
@@ -121,3 +127,9 @@ class UsuarioForm(forms.ModelForm):
             'email',
             'telefone',
         ]
+
+    def clean_email(self):
+        email = self.cleaned_data.get('email', '').strip().lower()
+        if Usuario.objects.filter(email__iexact=email).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError('Este e-mail já está em uso por outro usuário.')
+        return email

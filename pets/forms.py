@@ -22,7 +22,7 @@ class PetForm(forms.ModelForm):
             'nome': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nome do pet'}),
             'cor': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ex: Caramelo, Preto...'}),
             'raca': forms.Select(attrs={'class': 'form-select'}),
-            'data_nascimento': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
+            'data_nascimento': forms.DateInput(format='%Y-%m-%d', attrs={'class': 'form-control', 'type': 'date'}),            
             'peso': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Peso em kg', 'step': '0.1'}),
             'sexo': forms.Select(attrs={'class': 'form-select'}),
             'porte': forms.Select(attrs={'class': 'form-select'}),
@@ -69,8 +69,8 @@ class RegistroMedicoForm(forms.ModelForm):
         if tipo == 'Outro':
             if not descricao_outro or not descricao_outro.strip():
                 self.add_error('descricao_outro', 'Por favor, especifique o tipo do registro médico.')
-            else:
-                cleaned_data['descricao_outro'] = ''
+        else:
+            cleaned_data['descricao_outro'] = ''
         return cleaned_data
 
 

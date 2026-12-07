@@ -1,9 +1,21 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}AdotePet{% endblock %}</title>
+
+  <!-- Aplica o tema salvo antes da renderização para evitar flash claro -->
+  <script>
+    (function () {
+      const temaSalvo = localStorage.getItem('adotepet_tema');
+      if (temaSalvo === 'escuro') {
+        document.documentElement.setAttribute('data-bs-theme', 'dark');
+        document.documentElement.setAttribute('data-tema', 'escuro');
+      }
+    })();
+  </script>
   
   <!-- Google Fonts: Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,14 +27,85 @@
   
   <!-- Estilos e Cores Padrão da Aplicação -->
   <style>
+    .navbar-brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 0.35rem 1.15rem 0.35rem 0.45rem;
+      border-radius: 50rem;
+      backdrop-filter: blur(6px);
+      transition: all 0.2s ease;
+    }
+
+    .navbar-brand-pill:hover {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.4);
+      transform: translateY(-1px);
+    }
+
+    .navbar-logo-wrapper {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      overflow: hidden;
+      background-color: #13111a;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .navbar-logo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform-origin: 48% 24%;
+      transform: scale(1.68);
+    }
+
+    .navbar-brand-text {
+      font-weight: 800;
+      font-size: 1.4rem;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      line-height: 1.1;
+    }
+
+    .navbar-brand-sub {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.78);
+      letter-spacing: 0.03em;
+    }
+
     :root {
       --cor-principal: #9d65c9;
       --cor-principal-escura: #834db3;
       --cor-fundo-suave: #feffff;
+      --bg-card: #ffffff;
+      --bg-card-secundario: #f8f9fc;
+      --texto-principal: #1f2937;
+      --texto-secundario: #6c757d;
+      --borda-suave: #edf0f5;
+    }
+
+    [data-tema="escuro"] {
+      --cor-principal: #a374dd;
+      --cor-principal-escura: #834db3;
+      --cor-fundo-suave: #221e30;
+      --bg-card: #221e30;
+      --bg-card-secundario: #2d2840;
+      --texto-principal: #f3f0fa;
+      --texto-secundario: #b8b1c9;
+      --borda-suave: #3d3654;
     }
 
     html {
-      font-size: 14px; /* Escala global do Bootstrap: deixa fontes, botões e espaçamentos mais compactos no zoom 100% */
+      font-size: 14px;
     }
 
     body {
@@ -34,13 +117,28 @@
         linear-gradient(135deg, #bae6fd 0%, #7dd3fc 52%, #c7d2fe 100%);
       background-attachment: fixed;
       min-height: 100vh;
-      color: #1f2937;
+      color: var(--texto-principal);
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    [data-tema="escuro"] body {
+      background-color: #0d0b12;
+      background-image:
+        radial-gradient(at 15% 15%, rgba(157, 101, 201, 0.12) 0px, transparent 50%),
+        radial-gradient(at 85% 85%, rgba(99, 102, 241, 0.08) 0px, transparent 55%),
+        linear-gradient(135deg, #0d0b12 0%, #13101c 52%, #0e0c14 100%);
+      color: var(--texto-principal);
     }
 
     .navbar-modern {
       background: linear-gradient(135deg, #9d65c9 0%, #834db3 100%);
       padding: 0.6rem 0;
       box-shadow: 0 4px 20px rgba(131, 77, 179, 0.22);
+    }
+
+    [data-tema="escuro"] .navbar-modern {
+      background: linear-gradient(135deg, #5e3782 0%, #3d2257 100%);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
     }
 
     .navbar-modern .navbar-brand {
@@ -79,6 +177,32 @@
       transform: translateY(-1px);
     }
 
+    [data-tema="escuro"] .btn-nav-highlight {
+      background-color: #a374dd !important;
+      color: #ffffff !important;
+    }
+
+    [data-tema="escuro"] .btn-nav-highlight:hover {
+      background-color: #8f5ec4 !important;
+    }
+
+    .btn-theme-toggle {
+      background-color: rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 50rem;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-theme-toggle:hover {
+      background-color: rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+    }
+
     .bg-custom-primary {
       background: linear-gradient(135deg, #9d65c9 0%, #834db3 100%) !important;
     }
@@ -110,6 +234,215 @@
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
       font-weight: 600;
     }
+
+    /* =====================================================================
+       ADAPTAÇÕES GLOBAIS PARA O MODO ESCURO (base, lista_pets, detalhe_pet, perfil)
+       ===================================================================== */
+
+    /* Cartões principais e cabeçalhos de página */
+    [data-tema="escuro"] .bg-white,
+    [data-tema="escuro"] .card,
+    [data-tema="escuro"] .pet-detail-card,
+    [data-tema="escuro"] .section-card,
+    [data-tema="escuro"] .section-header-clean,
+    [data-tema="escuro"] .filter-card,
+    [data-tema="escuro"] .pet-card,
+    [data-tema="escuro"] .perfil-card,
+    [data-tema="escuro"] .form-card,
+    [data-tema="escuro"] .visita-card,
+    [data-tema="escuro"] .page-header-box {
+      background-color: var(--bg-card) !important;
+      color: var(--texto-principal) !important;
+      border: 1px solid var(--borda-suave) !important;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5) !important;
+    }
+    [data-tema="escuro"] .section-header-clean {
+      border-top: none !important;
+      border-left: none !important;
+      border-right: none !important;
+      box-shadow: none !important;
+    }
+
+    /* Cartões internos, caixas de resumo, locais e opções selecionáveis */
+    [data-tema="escuro"] .attr-box,
+    [data-tema="escuro"] .bg-light,
+    [data-tema="escuro"] .info-item,
+    [data-tema="escuro"] .context-box,
+    [data-tema="escuro"] .pet-summary-box,
+    [data-tema="escuro"] .local-box,
+    [data-tema="escuro"] .motivacao-box,
+    [data-tema="escuro"] .switch-card,
+    [data-tema="escuro"] .photo-upload-box,
+    [data-tema="escuro"] .local-card,
+    [data-tema="escuro"] .role-option {
+      background: var(--bg-card-secundario) !important;
+      background-color: var(--bg-card-secundario) !important;
+      border-color: var(--borda-suave) !important;
+      color: var(--texto-principal) !important;
+    }
+
+    /* Estado ativo / selecionado nos cartões de escolha (Visita e Cadastro) */
+    [data-tema="escuro"] .local-card:hover,
+    [data-tema="escuro"] .role-option:hover {
+      border-color: #9d65c9 !important;
+      background-color: #2f2842 !important;
+    }
+
+    [data-tema="escuro"] .local-card:has(input:checked),
+    [data-tema="escuro"] .role-option.active {
+      border-color: #a374dd !important;
+      background-color: #34294d !important;
+      box-shadow: 0 0 0 0.15rem rgba(163, 116, 221, 0.25) !important;
+    }
+
+    [data-tema="escuro"] .local-card-text,
+    [data-tema="escuro"] .local-card-text::first-line {
+      color: var(--texto-principal) !important;
+    }
+
+    /* Tags pequenas, pílulas de data/hora e avatares sem foto */
+    [data-tema="escuro"] .perfil-tag {
+      background-color: #312b45 !important;
+      color: #d8c8f5 !important;
+      border: 1px solid var(--borda-suave) !important;
+    }
+
+    [data-tema="escuro"] .datetime-pill {
+      background-color: #32274a !important;
+      color: #d8b4fe !important;
+    }
+
+    [data-tema="escuro"] .pet-avatar,
+    [data-tema="escuro"] .pet-avatar-md,
+    [data-tema="escuro"] .pet-avatar-lg,
+    [data-tema="escuro"] .photo-preview-thumb {
+      background-color: #32274a !important;
+      color: #d8b4fe !important;
+    }
+
+    /* Títulos e textos principais */
+    [data-tema="escuro"] .text-dark,
+    [data-tema="escuro"] .attr-value,
+    [data-tema="escuro"] .perfil-titulo,
+    [data-tema="escuro"] .info-valor,
+    [data-tema="escuro"] .form-label-modern {
+      color: var(--texto-principal) !important;
+    }
+
+    /* Títulos de seção em roxo claro para contraste no escuro */
+    [data-tema="escuro"] .secao-titulo,
+    [data-tema="escuro"] .info-item h5,
+    [data-tema="escuro"] .section-divider-title {
+      color: #c8a6f5 !important;
+      border-bottom-color: var(--borda-suave) !important;
+    }
+
+    /* Subtítulos e rótulos secundários */
+    [data-tema="escuro"] .text-muted,
+    [data-tema="escuro"] .text-secondary,
+    [data-tema="escuro"] .attr-label,
+    [data-tema="escuro"] .perfil-subtitulo,
+    [data-tema="escuro"] .info-label {
+      color: var(--texto-secundario) !important;
+    }
+
+    /* Áreas de foto e placeholder sem foto */
+    [data-tema="escuro"] .pet-photo-wrapper,
+    [data-tema="escuro"] .pet-card-img-box,
+    [data-tema="escuro"] .pet-sem-foto {
+      background: linear-gradient(135deg, #272236 0%, #1d2436 100%) !important;
+      border-color: var(--borda-suave) !important;
+      color: var(--texto-secundario) !important;
+    }
+
+    /* Divisores horizontais */
+    [data-tema="escuro"] .perfil-divisor,
+    [data-tema="escuro"] hr {
+      border-color: var(--borda-suave) !important;
+    }
+
+    /* Paginação (lista_pets.html) */
+    [data-tema="escuro"] .pagination-modern .page-link {
+      background-color: var(--bg-card) !important;
+      color: #c8a6f5 !important;
+    }
+
+    [data-tema="escuro"] .pagination-modern .page-link:hover {
+      background-color: var(--bg-card-secundario) !important;
+      color: #ffffff !important;
+    }
+
+    [data-tema="escuro"] .pagination-modern .page-item.disabled .page-link {
+      background-color: rgba(30, 27, 41, 0.6) !important;
+      color: var(--texto-secundario) !important;
+    }
+
+    /* Tabelas e Menus Dropdown */
+    [data-tema="escuro"] .table-modern thead th {
+      background-color: var(--bg-card-secundario) !important;
+      color: var(--texto-secundario) !important;
+      border-bottom-color: var(--borda-suave) !important;
+    }
+
+    [data-tema="escuro"] .table-modern tbody td {
+      background-color: transparent !important;
+      color: var(--texto-principal) !important;
+      border-bottom-color: var(--borda-suave) !important;
+    }
+
+    [data-tema="escuro"] .table-modern tbody tr:hover {
+      background-color: rgba(163, 116, 221, 0.08) !important;
+    }
+
+    [data-tema="escuro"] .dropdown-menu-clean {
+      background-color: var(--bg-card-secundario) !important;
+      border: 1px solid var(--borda-suave) !important;
+    }
+
+    [data-tema="escuro"] .dropdown-menu-clean .dropdown-item:hover {
+      background-color: rgba(163, 116, 221, 0.16) !important;
+    }
+
+    /* Campos de formulário */
+    [data-tema="escuro"] .form-control,
+    [data-tema="escuro"] .form-select {
+      background-color: var(--bg-card-secundario) !important;
+      border-color: var(--borda-suave) !important;
+      color: var(--texto-principal) !important;
+    }
+
+    [data-tema="escuro"] .form-control:focus,
+    [data-tema="escuro"] .form-select:focus {
+      border-color: var(--cor-principal) !important;
+      box-shadow: 0 0 0 0.2rem rgba(163, 116, 221, 0.25) !important;
+    }
+
+    /* Ajuste para badges suaves no escuro */
+    [data-tema="escuro"] .badge-soft-warning {
+      background-color: rgba(245, 158, 11, 0.16) !important;
+      color: #fcd34d !important;
+      border-color: rgba(245, 158, 11, 0.35) !important;
+    }
+    [data-tema="escuro"] .badge-soft-success {
+      background-color: rgba(16, 185, 129, 0.16) !important;
+      color: #6ee7b7 !important;
+      border-color: rgba(16, 185, 129, 0.35) !important;
+    }
+    [data-tema="escuro"] .badge-soft-danger {
+      background-color: rgba(239, 68, 68, 0.16) !important;
+      color: #fca5a5 !important;
+      border-color: rgba(239, 68, 68, 0.35) !important;
+    }
+    [data-tema="escuro"] .badge-soft-info {
+      background-color: rgba(6, 182, 212, 0.16) !important;
+      color: #67e8f9 !important;
+      border-color: rgba(6, 182, 212, 0.35) !important;
+    }
+    [data-tema="escuro"] .badge-soft-secondary {
+      background-color: rgba(156, 163, 175, 0.16) !important;
+      color: #d1d5db !important;
+      border-color: rgba(156, 163, 175, 0.35) !important;
+    }
   </style>
   {% block extra_css %}{% endblock %}
 </head>
@@ -118,7 +451,17 @@
   <!-- NAVBAR PADRÃO DA APLICAÇÃO -->
   <nav class="navbar navbar-expand-lg navbar-dark navbar-modern mb-4">
     <div class="container">
-      <a class="navbar-brand text-white" href="{% url 'lista_pets' %}">AdotePet</a>
+      <a class="navbar-brand text-decoration-none p-0" href="{% url 'lista_pets' %}">
+        <span class="navbar-brand-pill">
+          <span class="navbar-logo-wrapper">
+            <img src="{% static 'img/logoAdotePet.jpeg' %}" alt="Logo AdotePet" class="navbar-logo">
+          </span>
+          <span>
+            <span class="navbar-brand-text d-block">AdotePet</span>
+            <span class="navbar-brand-sub">Adoção responsável</span>
+          </span>
+        </span>
+      </a>
       <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
         <span class="navbar-toggler-icon"></span>
       </button>
@@ -149,7 +492,7 @@
               <a class="nav-link" href="{% url 'perfil' %}">Meu Perfil</a>
             </li>
 
-            <!-- Botão de Sair/Logout via POST (Padrão Django 4/5) -->
+            <!-- Botão de Sair/Logout via POST -->
             <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
               <form method="post" action="{% url 'logout' %}" class="d-inline">
                 {% csrf_token %}
@@ -170,6 +513,13 @@
               </a>
             </li>
           {% endif %}
+
+          <!-- Botão de Alternância de Tema (Claro / Escuro) -->
+          <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
+            <button id="btn-alternar-tema" type="button" class="btn-theme-toggle" title="Alternar tema">
+              🌙 Escuro
+            </button>
+          </li>
         </ul>
       </div>
     </div>
@@ -193,6 +543,35 @@
 
   <!-- Bootstrap JS -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Controle do Modo Escuro -->
+  <script>
+    (function () {
+      const btnTema = document.getElementById('btn-alternar-tema');
+      const htmlEl = document.documentElement;
+
+      function atualizarBotao() {
+        const escuro = htmlEl.getAttribute('data-tema') === 'escuro';
+        btnTema.textContent = escuro ? '☀️ Claro' : '🌙 Escuro';
+      }
+
+      atualizarBotao();
+
+      btnTema.addEventListener('click', function () {
+        const escuro = htmlEl.getAttribute('data-tema') === 'escuro';
+        if (escuro) {
+          htmlEl.removeAttribute('data-tema');
+          htmlEl.removeAttribute('data-bs-theme');
+          localStorage.setItem('adotepet_tema', 'claro');
+        } else {
+          htmlEl.setAttribute('data-tema', 'escuro');
+          htmlEl.setAttribute('data-bs-theme', 'dark');
+          localStorage.setItem('adotepet_tema', 'escuro');
+        }
+        atualizarBotao();
+      });
+    })();
+  </script>
   {% block extra_js %}{% endblock %}
 </body>
 </html>
